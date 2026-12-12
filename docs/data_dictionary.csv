@@ -1,0 +1,13 @@
+field,description,unit_or_type
+Station,Monitoring station identifier,Text
+District LGD Code,Government district identifier,Code
+District,Recorded district name,Text
+Latitude,Station latitude,Degrees
+Longitude,Station longitude,Degrees
+RL_MSL,Reported reference level relative to mean sea level,Unverified
+Data Acquisition Time,Observation timestamp,DateTime
+Groundwater Level Telemetry 6 Hourly (meter),Raw signed groundwater measurement,m
+Groundwater Level Quarterly Manual (meter),Manual groundwater reference measurement,m
+Manual Daily Rainfall (mm),Daily rainfall observation,mm
+Telemetry Hourly Rainfall (mm),Hourly rainfall observation,mm
+precipitation_sum,ERA5 daily total precipitation,mm

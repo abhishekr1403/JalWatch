@@ -1,0 +1,7 @@
+filename,provider,source_url,license,size_mb,sha256,download_date
+gwl_tel_6_hourly_kerala_ground_water_kl_2021_2025.csv,National Water Data Portal,https://nwdp.nwic.gov.in/en/dataset/ground-water-level-telemetry-hourly-kerala-gw-department,Other (Open),104.99,970435a545a45aeefd8350c31a012c1ad847472f80413f2e782338b9946f423d,Not recorded
+gwl_tel_6_hourly_kerala_ground_water_kl_2026_2030.csv,National Water Data Portal,https://nwdp.nwic.gov.in/en/dataset/ground-water-level-telemetry-hourly-kerala-gw-department,Other (Open),25.49,634e0b515732f550228cc6c1d1f60ab3df440ae3564da43ed8baa7d1d8ecebe5,Not recorded
+rainfall_manual_daily_kerala_sw_kl_2021_2025.csv,National Water Data Portal,https://nwdp.nwic.gov.in/dataset/rainfall-kerala-surface-water-manual-daily,Other (Open),7.84,82acd3d2fb77bc018fac2e58cf036357178e8a9938e48429c9dc57dab1d7c2ad,Not recorded
+rainfall_tel_hr_kerala_sw_kl_2021_2025.csv,National Water Data Portal,https://nwdp.nwic.gov.in/dataset/rainfall-telemetry-hourly-kerala-surface-water-department,Other (Open),26.1,7834f0c32621dbe907acabb0edd6ba317bd0529252cbe0cfda64e6c92baba988,Not recorded
+gwl_manual_quarterly_kerala_ground_water_kl_2021_2025.csv,National Water Data Portal,https://nwdp.nwic.gov.in/dataset/ground-water-level-manual-quarterly-kerala-ground-water,Other (Open),0.21,dca29dc0b9949ab116d14abd80515a2d96b226b45d7eafe506b540b55d35cee8,Not recorded
+ERA5 precipitation,Open-Meteo,https://open-meteo.com/en/docs/historical-weather-api,CC BY 4.0; API usage terms apply,,,
