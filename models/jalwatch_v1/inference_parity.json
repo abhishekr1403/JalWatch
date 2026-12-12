@@ -1,0 +1,32 @@
+{
+    "features": {
+        "groundwater_depth_m": 13.6945,
+        "depth_lag_7d": 13.653,
+        "depth_lag_14d": 13.4,
+        "depth_lag_30d": 12.832,
+        "depth_change_7d": 0.0415,
+        "depth_change_14d": 0.2945,
+        "depth_change_30d": 0.8625,
+        "depth_median_7d": 13.661,
+        "depth_median_14d": 13.639,
+        "depth_median_30d": 13.3615,
+        "valid_days_7d": 5.0,
+        "rainfall_7d": 0.0,
+        "rainfall_14d": 2.5,
+        "rainfall_30d": 26.4,
+        "depth_minus_p70": -1.0228,
+        "depth_minus_p90": -1.36115,
+        "month_sin": 0.5,
+        "month_cos": 0.8660254038,
+        "latitude": 8.51194444,
+        "longitude": 77.01583333,
+        "station_id": "kl004 vilappil",
+        "district": "Thiruvananthapuram"
+    },
+    "expected_probabilities": [
+        0.8552541042074274,
+        0.09809363373988113,
+        0.04665226205269145
+    ],
+    "expected_class": 0
+}

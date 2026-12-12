@@ -1,0 +1,101 @@
+station_id,station_name,district_code,district,latitude,longitude,grid_latitude,grid_longitude
+kl001 amboori,KL001 Amboori,565,Thiruvananthapuram,8.52638889,77.20805556,8.5,77.25
+kl004 vilappil,KL004 Vilappil,565,Thiruvananthapuram,8.51194444,77.01583333,8.5,77.0
+kl008 madavoor,KL008 Madavoor,565,Thiruvananthapuram,8.81388889,76.82472222,8.75,76.75
+kl009 mangalapuram korani,KL009 Mangalapuram Korani,565,Thiruvananthapuram,8.64861111,76.84333333,8.75,76.75
+kl012 chavara cgwb,KL012 Chavara CGWB,559,Kollam,8.81111111,76.63888889,8.75,76.75
+kl013 nilamel,KL013 Nilamel,559,Kollam,8.82666667,76.825,8.75,76.75
+kl014 avaneeswaram,KL014 Avaneeswaram,559,Kollam,9.03638889,76.85472222,9.0,76.75
+kl015 aryankavu,KL015 Aryankavu,559,Kollam,8.98888889,77.01694444,9.0,77.0
+kl016 mayanad,KL016 Mayanad,559,Kollam,8.97805556,77.15611111,9.0,77.25
+kl017 perinadu cgwb,KL017 Perinadu CGWB,559,Kollam,8.94944444,76.63805556,9.0,76.75
+kl019 poothakulam,KL019 Poothakulam,559,Kollam,8.68916667,76.70083333,8.75,76.75
+kl021 kottarakkara,KL021 Kottarakkara,559,Kollam,9.00444444,76.78083333,9.0,76.75
+kl023 mynagappally,KL023 Mynagappally,559,Kollam,9.04222222,76.61,9.0,76.5
+kl026 kozhancherry,KL026 Kozhancherry,564,Pathanamthitta,9.34,76.71361111,9.25,76.75
+kl027 kidangannoor,KL027 Kidangannoor,564,Pathanamthitta,9.30333333,76.6875,9.25,76.75
+kl028 anikkadu,KL028 Anikkadu,564,Pathanamthitta,9.46111111,76.66944444,9.5,76.75
+kl029 eraviperoor,KL029 Eraviperoor,564,Pathanamthitta,9.38194444,76.64222222,9.5,76.75
+kl030 konni,KL030 Konni,564,Pathanamthitta,9.225,76.85277778,9.25,76.75
+kl033 aryad south,KL033 Aryad South,554,Alappuzha,9.48972222,76.32388889,9.5,76.25
+kl034 aroor,KL034 Aroor,554,Alappuzha,9.8675,76.31,9.75,76.25
+kl036 chingoli,KL036 Chingoli,554,Alappuzha,9.24472222,76.44388889,9.25,76.5
+kl037 ambalapuzha,KL037 Ambalapuzha,554,Alappuzha,9.38111111,76.35611111,9.5,76.25
+kl039 mulakuzha cgwb,KL039 Mulakuzha CGWB,554,Alappuzha,9.30555556,76.4675,9.25,76.5
+kl040 kidangara cgwb,KL040 Kidangara CGWB,554,Alappuzha,9.34666667,76.3725,9.25,76.25
+kl041 vayalar,KL041 Vayalar,554,Alappuzha,9.71722222,76.34222222,9.75,76.25
+kl042 karthikappally,KL042 Karthikappally,554,Alappuzha,9.25805556,76.45194444,9.25,76.5
+kl044 charumoodu,KL044 Charumoodu,554,Alappuzha,9.18,76.60555556,9.25,76.5
+kl047 vijayapuram,KL047 Vijayapuram,560,Kottayam,9.58611111,76.558,9.5,76.5
+kl048 karukachal,KL048 Karukachal,560,Kottayam,8.63444444,76.94027778,8.75,77.0
+kl049 arpookkara,KL049 Arpookkara,560,Kottayam,8.66833333,77.08444444,8.75,77.0
+kl050 cherpunkal,KL050 Cherpunkal,560,Kottayam,8.63166667,77.01083333,8.75,77.0
+kl053 kadhuthuruthy,KL053 Kadhuthuruthy,560,Kottayam,8.63861111,77.02222222,8.75,77.0
+kl054 kanjirapally,KL054 Kanjirapally,560,Kottayam,9.56805556,76.79166111,9.5,76.75
+kl057 munnar,KL057 Munnar,556,Idukki,10.03055556,77.05055556,10.0,77.0
+kl058 kanchiyar,KL058 Kanchiyar,556,Idukki,9.69833333,77.025,9.75,77.0
+kl059 adimali,KL059 Adimali,556,Idukki,10.01,76.96111111,10.0,77.0
+kl060 kumaramangalam,KL060 Kumaramangalam,556,Idukki,9.93472222,76.71388889,10.0,76.75
+kl061 vazhathope,KL061 Vazhathope,556,Idukki,9.87388889,76.96388889,9.75,77.0
+kl062 velliyamattom,KL062 Velliyamattom,556,Idukki,9.84611111,76.83055556,9.75,76.75
+kl063 vandanmedu,KL063 Vandanmedu,556,Idukki,9.60333333,77.1625,9.5,77.25
+kl064 peermedu,KL064 Peermedu,556,Idukki,9.94416667,76.09944444,10.0,76.0
+kl065 kadavoor,KL065 Kadavoor,555,Ernakulam,9.99444444,76.74,10.0,76.75
+kl066 onakkur,KL066 Onakkur,555,Ernakulam,9.90416667,76.525,10.0,76.5
+kl067 edakkattuvayal,KL067 Edakkattuvayal,555,Ernakulam,9.875,76.45833333,10.0,76.5
+kl068 nedumbassery,KL068 Nedumbassery,555,Ernakulam,10.14583333,76.35416667,10.25,76.25
+kl069 kothamangalam,KL069 Kothamangalam,555,Ernakulam,10.04972222,76.625,10.0,76.5
+kl070 angamaly (mookkanur),KL070 Angamaly (Mookkanur),555,Ernakulam,10.22083333,76.40833333,10.25,76.5
+kl071 vadavukode,KL071 Vadavukode,555,Ernakulam,9.98166667,76.38888889,10.0,76.5
+kl072 kadungalloor,KL072 Kadungalloor,555,Ernakulam,10.08527778,76.30694444,10.0,76.25
+kl073 kakkanadu,KL073 Kakkanadu,555,Ernakulam,10.02194444,76.35833333,10.0,76.25
+kl074 vazhakkulam pattimattom,KL074 Vazhakkulam Pattimattom,555,Ernakulam,10.0375,76.45277778,10.0,76.5
+kl075 cochin,KL075 Cochin,555,Ernakulam,9.6275,76.48971944,9.75,76.5
+kl078 peringandoor,KL078 Peringandoor,566,Thrissur,10.61583333,76.21277778,10.5,76.25
+kl081 muringoor thekkummury,KL081 Muringoor Thekkummury,566,Thrissur,10.26194444,76.35222222,10.25,76.25
+kl082 arthat,KL082 Arthat,566,Thrissur,10.62694444,76.05277778,10.75,76.0
+kl083 mupliyam,KL083 Mupliyam,566,Thrissur,10.40222222,76.35166667,10.5,76.25
+kl084 alur,KL084 Alur,566,Thrissur,10.33833333,76.29472222,10.25,76.25
+kl085 trikkur,KL085 Trikkur,566,Thrissur,10.46638889,76.28805556,10.5,76.25
+kl086 elanad,KL086 Elanad,566,Thrissur,10.61861111,76.38583333,10.5,76.5
+kl087 kottanellur,KL087 Kottanellur,566,Thrissur,10.31722222,76.24083333,10.25,76.25
+kl088 karumathra,KL088 Karumathra,566,Thrissur,10.64527778,76.275,10.75,76.25
+kl094 moorkanad,KL094 Moorkanad,562,Malappuram,10.94444444,76.13611111,11.0,76.25
+kl095 kuttippuram,KL095 Kuttippuram,562,Malappuram,10.83888889,76.03611111,10.75,76.0
+kl097 pallikkal,KL097 Pallikkal,562,Malappuram,11.14305556,75.94444444,11.25,76.0
+kl098 pandikkad,KL098 Pandikkad,562,Malappuram,11.09444444,76.225,11.0,76.25
+kl099 perinthalmanna,KL099 Perinthalmanna,562,Malappuram,10.97361111,76.23055556,11.0,76.25
+kl100 tirurangadi,KL100 Tirurangadi,562,Malappuram,11.04027778,75.91388889,11.0,76.0
+kl101 areacode,KL101 Areacode,562,Malappuram,11.22083333,76.04027778,11.25,76.0
+kl102 pookkottur,KL102 Pookkottur,562,Malappuram,11.10277778,76.06111111,11.0,76.0
+kl103 karuvarakundu,KL103 Karuvarakundu,562,Malappuram,11.12361111,76.33888889,11.0,76.25
+kl104 nallepilly,KL104 Nallepilly,563,Palakkad,10.67888889,76.70166667,10.75,76.75
+kl105 puthupariyaram1,KL105 Puthupariyaram1,563,Palakkad,10.83555556,76.59611111,10.75,76.5
+kl106 nagalassery,KL106 Nagalassery,563,Palakkad,10.76055556,76.12194444,10.75,76.0
+kl108 ayilur ii,KL108 Ayilur ii,563,Palakkad,10.53055556,76.57694444,10.5,76.5
+kl109 mannur,KL109 Mannur,563,Palakkad,10.80194444,76.47388889,10.75,76.5
+kl112 koduvayur,KL112 Koduvayur,563,Palakkad,10.67638889,76.63388889,10.75,76.75
+kl113 kuzhalmannam,KL113 Kuzhalmannam,563,Palakkad,10.71472222,76.59666667,10.75,76.5
+kl114 pattambi,KL114 Pattambi,563,Palakkad,10.80194444,76.18222222,10.75,76.25
+kl115 lakkidi perur i,KL115 Lakkidi perur i,563,Palakkad,10.77722222,76.44277778,10.75,76.5
+kl118 chathamangalam,KL118 Chathamangalam,561,Kozhikode,11.30305556,75.91305556,11.25,76.0
+kl119 kuttiadi,KL119 Kuttiadi,561,Kozhikode,11.65333333,75.75138889,11.75,75.75
+kl122 nadakkuthazha,KL122 Nadakkuthazha,561,Kozhikode,11.60222222,75.59694444,11.5,75.5
+kl123 pananad,KL123 Pananad,561,Kozhikode,11.44305556,75.83638889,11.5,75.75
+kl124 koodaranhi,KL124 Koodaranhi,561,Kozhikode,11.33527778,76.04,11.25,76.0
+kl125 kadalundi,KL125 Kadalundi,561,Kozhikode,11.145,75.84333333,11.25,75.75
+kl126 perambra,KL126 Perambra,561,Kozhikode,11.55694444,75.75555556,11.5,75.75
+kl135 koothuparamba,KL135 Koothuparamba,557,Kannur,11.82583333,75.56527778,11.75,75.5
+kl136 manathana,KL136 Manathana,557,Kannur,11.90083333,75.73416667,12.0,75.75
+kl137 pattannur,KL137 Pattannur,557,Kannur,11.98416667,75.5475,12.0,75.5
+kl138 peringome,KL138 Peringome,557,Kannur,12.2225,75.31611111,12.25,75.25
+kl139 alakode,KL139 Alakode,557,Kannur,12.1975,75.46,12.25,75.5
+kl140 madayi,KL140 Madayi,557,Kannur,12.03111111,75.26611111,12.0,75.25
+kl141 aralam,KL141 Aralam,557,Kannur,11.95888889,75.72722222,12.0,75.75
+kl142 chirakkal,KL142 Chirakkal,557,Kannur,11.90888889,75.36277778,12.0,75.25
+kl145 badiyadka,KL145 Badiyadka,558,Kasaragod,12.58305556,75.07611111,12.5,75.0
+kl146 panayal,KL146 Panayal,558,Kasaragod,12.41861111,75.05861111,12.5,75.0
+kl147 cheemeni,KL147 Cheemeni,558,Kasaragod,12.23694444,75.23055556,12.25,75.25
+kl148 kallar,KL148 Kallar,558,Kasaragod,12.43444444,75.27055556,12.5,75.25
+kl149 vorkady,KL149 Vorkady,558,Kasaragod,12.75361111,74.94777778,12.75,75.0
+kl150 bethurpara,KL150 Bethurpara,558,Kasaragod,12.4975,75.19194444,12.5,75.25

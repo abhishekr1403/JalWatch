@@ -1,0 +1,32 @@
+{
+    "model": "hybrid_hist_gradient_boosting",
+    "status": "experimental_release_candidate",
+    "forecast_horizon_days": 14,
+    "ml_weight": 0.75,
+    "persistence_weight": 0.25,
+    "temperature": 1.3747948204117355,
+    "calibration_applied": true,
+    "class_mapping": {
+        "Normal": 0,
+        "Moderate": 1,
+        "High": 2
+    },
+    "selected_parameters": {
+        "model__class_weight": "balanced",
+        "model__max_leaf_nodes": 7
+    },
+    "training_sha256": "6e3350136f461959379138600214be5edcd419c0e4e534af203b7baaa451b3de",
+    "sklearn_version": "1.6.1",
+    "model_version": "1.0.0",
+    "probability_limitation": "Final test probability calibration is imperfect.",
+    "supported_station_count": 100,
+    "reference_end_year": 2023,
+    "test_dataset_sha256": "daf71e8dadf1dec0b1482ad13c2d9b2c2e8e4e465793fd2f6c24b6fc345e2270",
+    "dependencies": {
+        "scikit-learn": "1.6.1",
+        "numpy": "2.4.6",
+        "pandas": "2.2.3",
+        "scipy": "1.16.3",
+        "joblib": "1.6.0"
+    }
+}
