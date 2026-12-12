@@ -1,0 +1,4 @@
+split,records,first_date,last_date,last_target_date,filename,sha256
+train,40952,2023-01-01,2024-12-17,2024-12-31,train_modeling.csv,6e3350136f461959379138600214be5edcd419c0e4e534af203b7baaa451b3de
+validation,10339,2025-01-01,2025-12-17,2025-12-31,validation_modeling.csv,8010dad475ee8405daab2cc9098ba2a3875851efbe492bd1791bc91285ed7563
+test,19264,2026-01-01,2026-11-22,2026-12-06,test_modeling.csv,daf71e8dadf1dec0b1482ad13c2d9b2c2e8e4e465793fd2f6c24b6fc345e2270
