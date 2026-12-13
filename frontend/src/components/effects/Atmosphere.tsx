@@ -24,6 +24,8 @@ const loader = Object.values(source)[0]
 const Grainient = loader ? lazy(async () => ({ default: (await loader()) as ComponentType<GrainProps> })) : null
 const lightColors = ["#283a33", "#344e40", "#466653", "#56715d", "#304539"]
 const darkColors = ["#1b2b25", "#263e32", "#365542", "#496955", "#24382d"]
+const heroLightColors = ["#e2ebdf", "#d5e5d6", "#adc8b5", "#c0d4c4", "#e2ebdf"]
+const heroDarkColors = ["#101c19", "#20372e", "#34594a", "#477d6b", "#182a24"]
 
 class EffectBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
   state = { failed: false }
@@ -39,7 +41,7 @@ export function TextureLayer() {
   )
 }
 
-export function Atmosphere() {
+export function Atmosphere({ variant = "intro" }: { variant?: "intro" | "hero" }) {
   const ref = useRef<HTMLDivElement>(null)
   const [visible, setVisible] = useState(false)
   const [eligible, setEligible] = useState(false)
@@ -67,12 +69,12 @@ export function Atmosphere() {
   }, [])
 
   return (
-    <div ref={ref} className="jw-atmosphere" aria-hidden="true">
+    <div ref={ref} className={`jw-atmosphere ${variant === "hero" ? "jw-atmosphere--hero" : ""}`} aria-hidden="true">
       {Grainient && eligible && visible && (
         <EffectBoundary>
           <Suspense fallback={null}>
             <Grainient
-              colors={dark ? darkColors : lightColors}
+              colors={variant === "hero" ? (dark ? heroDarkColors : heroLightColors) : (dark ? darkColors : lightColors)}
               type="linear"
               angle={55}
               softness={1}

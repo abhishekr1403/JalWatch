@@ -1,8 +1,8 @@
 import { Link } from "react-router-dom"
 import { ArrowUpRight } from "lucide-react"
 import { motion, useReducedMotion, type Variants } from "framer-motion"
-import Hero35 from "@/components/blocks/Hero35"
-import { Atmosphere, TextureLayer } from "@/components/effects/Atmosphere"
+import HeroSplit from "@/components/blocks/HeroSplit"
+import { TextureLayer } from "@/components/effects/Atmosphere"
 
 const steps = [
   {
@@ -38,14 +38,13 @@ export default function HomePage() {
     viewport,
   }
   return (
-    <main className="jw-home jw-page-shell relative isolate text-foreground">
-      <Hero35 />
+    <main className="jw-home jw-home--split jw-page-shell relative isolate text-foreground">
+      <HeroSplit />
 
       <div className="jw-home-content relative isolate">
       <TextureLayer />
 
       <section aria-labelledby="about-jalwatch" className="jw-introduction relative isolate overflow-hidden">
-        <Atmosphere />
         <div className="relative mx-auto max-w-7xl px-4 py-12 sm:px-6 md:px-12 md:py-24">
         <div className="grid gap-8 lg:grid-cols-2 lg:gap-16">
           <motion.div {...revealProps}>
