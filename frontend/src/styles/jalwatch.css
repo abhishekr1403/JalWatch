@@ -1,0 +1,726 @@
+/* Loaded after the original shadcn index.css; retain generated shadcn configuration. */
+:root {
+  --background: #f4f5ef;
+  --foreground: #101c19;
+  --card: #fafbf7;
+  --card-foreground: #101c19;
+  --popover: #fafbf7;
+  --popover-foreground: #101c19;
+  --primary: #20372e;
+  --primary-foreground: #f4f5ef;
+  --secondary: #e0e9df;
+  --secondary-foreground: #20372e;
+  --muted: #e8ede5;
+  --muted-foreground: #4d6157;
+  --accent: #dce8df;
+  --accent-foreground: #20372e;
+  --border: #ced9ce;
+  --input: #ced9ce;
+  --ring: #477d6b;
+  --destructive: #9f453d;
+  --risk-normal: #28684d;
+  --risk-moderate: #89621e;
+  --risk-high: #9f453d;
+}
+
+:root.dark {
+  --background: #101c19;
+  --foreground: #f4f5ef;
+  --card: #192a23;
+  --card-foreground: #f4f5ef;
+  --popover: #192a23;
+  --popover-foreground: #f4f5ef;
+  --primary: #a7c8b4;
+  --primary-foreground: #101c19;
+  --secondary: #20372e;
+  --secondary-foreground: #e3eee5;
+  --muted: #20372e;
+  --muted-foreground: #a7bcb0;
+  --accent: #284238;
+  --accent-foreground: #e3eee5;
+  --border: #395348;
+  --input: #395348;
+  --ring: #a7c8b4;
+  --destructive: #e29a8f;
+  --risk-normal: #74b89a;
+  --risk-moderate: #d4a451;
+  --risk-high: #c46b5f;
+}
+
+html { min-width: 320px; }
+body {
+  margin: 0;
+  background: var(--background);
+  color: var(--foreground);
+}
+body, .font-sans { font-family: "Geist Variable", Geist, system-ui, sans-serif; }
+.font-heading { font-family: "Manrope Variable", Manrope, "Geist Variable", sans-serif; }
+button, a { -webkit-tap-highlight-color: transparent; }
+a:focus-visible, button:focus-visible { outline: 2px solid #a7c8b4; outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; transition-duration: 0.01ms !important; }
+}
+
+/* Evergreen & Mist: quiet, layered environmental surfaces, not white slabs. */
+:root {
+  --background: #e9efe6;
+  --card: #f0f4eb;
+  --jw-page-base: #e2ebdf;
+  --jw-page-light: #f4f5ef;
+  --jw-page-depth: #c9dbcd;
+  --jw-page-haze: #dce8e1;
+}
+:root.dark {
+  --background: #101c19;
+  --card: #192a23;
+  --jw-page-base: #101c19;
+  --jw-page-light: #20372e;
+  --jw-page-depth: #162b25;
+  --jw-page-haze: #263e33;
+}
+.jw-page-shell, #root:has(.jw-forecast) {
+  background-color: var(--jw-page-base);
+  background-image:
+    radial-gradient(ellipse at 12% 4%, var(--jw-page-light), transparent 52%),
+    radial-gradient(ellipse at 92% 12%, var(--jw-page-depth), transparent 52%),
+    linear-gradient(150deg, var(--jw-page-base), var(--jw-page-haze));
+}
+.jw-page-shell { min-width: 0; }
+.jw-footer { background: color-mix(in srgb, var(--jw-page-depth) 42%, var(--background)); }
+.jw-panel { box-shadow: 0 10px 35px rgb(16 28 25 / 0.055); }
+/* The root owns the single forecast surface, including the fixed header and footer. */
+@property --jw-page-base {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #e2ebdf;
+}
+@property --jw-page-light {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #f4f5ef;
+}
+@property --jw-page-depth {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #c9dbcd;
+}
+@property --jw-page-haze {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #dce8e1;
+}
+#root:has(.jw-forecast) {
+  min-height: 100svh;
+  transition: --jw-page-base 500ms ease, --jw-page-light 500ms ease,
+    --jw-page-depth 500ms ease, --jw-page-haze 500ms ease;
+}
+#root:has(.jw-forecast) .jw-page-shell,
+#root:has(.jw-forecast) .jw-footer {
+  background: transparent;
+}
+#root:has(.jw-forecast) .jw-footer { border-color: var(--border); }
+.jw-forecast {
+  position: relative;
+  min-height: calc(100svh - 88px);
+}
+.jw-forecast .jw-panel, .jw-forecast select, .jw-forecast button,
+.jw-forecast .bg-muted {
+  transition: background-color 450ms ease, border-color 450ms ease, color 450ms ease;
+}
+
+/* Risk palettes are scoped to the forecast page only.
+   The active result on the mounted forecast route controls the common root.
+   Removal or clearing of that result automatically restores the neutral palette. */
+#root:has(.jw-forecast[data-risk="normal"]) {
+  --jw-nav-opacity: 82%;
+  --jw-nav-tint: #234937;
+  --jw-nav-border: #a7c8b4;
+  --jw-nav-cta: #edf5e8;
+  --jw-nav-hover: #c9e5cc;
+  --jw-nav-line: #a7c8b4;
+  --jw-nav-cta-fg: #18211c;
+  --popover: var(--card);
+  --secondary: var(--muted);
+  --accent: var(--muted);
+  --ring: var(--primary);
+
+  --jw-page-base: #dbead9;
+  --jw-page-light: #edf5e8;
+  --jw-page-depth: #b4d4bd;
+  --jw-page-haze: #d1e3d9;
+  --background: #e9f1e6;
+  --card: #f0f7ed;
+  --border: #b6cdbc;
+  --input: #b6cdbc;
+  --muted: #d6e5d6;
+  --primary: #285a43;
+  --primary-foreground: #f4f5ef;
+}
+#root:has(.jw-forecast[data-risk="moderate"]) {
+  --jw-nav-opacity: 82%;
+  --jw-nav-tint: #59401e;
+  --jw-nav-border: #e2c38e;
+  --jw-nav-cta: #fff2d9;
+  --jw-nav-hover: #e9d4a9;
+  --jw-nav-line: #e2c38e;
+  --jw-nav-cta-fg: #18211c;
+  --popover: var(--card);
+  --secondary: var(--muted);
+  --accent: var(--muted);
+  --ring: var(--primary);
+
+  --jw-page-base: #eee1c5;
+  --jw-page-light: #f5efd9;
+  --jw-page-depth: #e2c38e;
+  --jw-page-haze: #e5d7b5;
+  --background: #f2e8d5;
+  --card: #fbf3e3;
+  --border: #d6bd8d;
+  --input: #d6bd8d;
+  --muted: #e9dbc0;
+  --primary: #80571b;
+  --primary-foreground: #fff8e9;
+  --muted-foreground: #665637;
+}
+#root:has(.jw-forecast[data-risk="high"]) {
+  --jw-nav-opacity: 82%;
+  --jw-nav-tint: #603a34;
+  --jw-nav-border: #d6aaa0;
+  --jw-nav-cta: #fff0e9;
+  --jw-nav-hover: #ebc4b8;
+  --jw-nav-line: #d6aaa0;
+  --jw-nav-cta-fg: #18211c;
+  --popover: var(--card);
+  --secondary: var(--muted);
+  --accent: var(--muted);
+  --ring: var(--primary);
+
+  --jw-page-base: #ead7d1;
+  --jw-page-light: #f6e9e3;
+  --jw-page-depth: #d6aaa0;
+  --jw-page-haze: #e7c8c0;
+  --background: #f1e0da;
+  --card: #fbefeb;
+  --border: #d6b2a9;
+  --input: #d6b2a9;
+  --muted: #e8d1ca;
+  --primary: #8c4239;
+  --primary-foreground: #fff4ef;
+  --muted-foreground: #68524c;
+}
+:root.dark #root:has(.jw-forecast[data-risk="normal"]) {
+  --jw-page-base: #13291e;
+  --jw-page-light: #244735;
+  --jw-page-depth: #305844;
+  --jw-page-haze: #1b382b;
+  --background: #172f24;
+  --card: #203b2c;
+  --border: #40634e;
+  --input: #40634e;
+  --muted: #284735;
+  --primary: #a7c8b4;
+  --primary-foreground: #101c19;
+}
+:root.dark #root:has(.jw-forecast[data-risk="moderate"]) {
+  --jw-page-base: #30261b;
+  --jw-page-light: #443625;
+  --jw-page-depth: #634b2a;
+  --jw-page-haze: #3f3220;
+  --background: #3b2e1e;
+  --card: #423421;
+  --border: #765d3b;
+  --input: #765d3b;
+  --muted: #574528;
+  --primary: #d4a451;
+  --primary-foreground: #211a0e;
+  --muted-foreground: #ddc9a8;
+}
+:root.dark #root:has(.jw-forecast[data-risk="high"]) {
+  --jw-page-base: #34201f;
+  --jw-page-light: #482e2a;
+  --jw-page-depth: #643b35;
+  --jw-page-haze: #3f2926;
+  --background: #3d2926;
+  --card: #482f2c;
+  --border: #79504b;
+  --input: #79504b;
+  --muted: #573b36;
+  --primary: #e4a79a;
+  --primary-foreground: #2a1513;
+  --muted-foreground: #dbc1bc;
+}
+.jw-chart { min-width: 0; max-width: 100%; }
+img { max-width: 100%; }
+@media (max-width: 640px) {
+  .jw-page-shell input, .jw-page-shell select { font-size: 16px; max-width: 100%; }
+  .jw-page-shell button, .jw-page-shell select { touch-action: manipulation; }
+  .jw-forecast { overflow-wrap: anywhere; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .jw-forecast { transition: none; }
+  #root:has(.jw-forecast), .jw-forecast .jw-panel, .jw-forecast select, .jw-forecast button, .jw-forecast .bg-muted { transition: none; }
+}
+
+/* Aceternity's actual animated NavBody / MobileNav surfaces, tinted for JalWatch. */
+.jw-nav-desktop, .jw-nav-mobile {
+  transition: background-color 260ms ease, border-color 260ms ease;
+  border: 1px solid transparent;
+}
+.jw-nav-clear { background-color: transparent !important; border-color: transparent; }
+.jw-nav-glass {
+  background-color: color-mix(in srgb, var(--jw-nav-tint, #101c19) var(--jw-nav-opacity, 64%), transparent) !important;
+  border-color: color-mix(in srgb, var(--jw-nav-border, #a7c8b4) 40%, transparent);
+  backdrop-filter: blur(14px);
+}
+.jw-nav-mobile { border-radius: 999px !important; }
+.jw-mobile-menu {
+  border: 1px solid color-mix(in srgb, var(--jw-nav-border, #a7c8b4) 40%, transparent);
+  background-color: var(--jw-nav-tint, #101c19) !important;
+  transition: background-color 450ms ease, border-color 450ms ease;
+}
+.jw-nav-cta {
+  background-color: var(--jw-nav-cta, #f4f5ef) !important;
+  color: var(--jw-nav-cta-fg, #101c19) !important;
+  transition: background-color 450ms ease, color 450ms ease;
+}
+.jw-nav-cta:hover { background-color: var(--jw-nav-hover, #a7c8b4) !important; }
+.jw-nav-link::after {
+  content: "";
+  position: absolute;
+  left: 0; right: 0; bottom: 3px;
+  height: 1px;
+  background: var(--jw-nav-line, #a7c8b4);
+  transform: scaleX(0);
+  transition: transform 180ms ease;
+}
+.jw-nav-link:hover::after, .jw-nav-link[aria-current="page"]::after { transform: scaleX(1); }
+
+/* Home only: one landscape-matched canvas beneath the photo.
+   Keep the regular light/dark palettes on the forecast, station and about pages. */
+#root:has(.jw-home) {
+  --jw-home-seam: #283a33;
+  --jw-home-middle: #38574a;
+  --jw-home-end: #2e493e;
+  --jw-home-foreground: #f4f5ef;
+  --jw-home-muted-text: #d8e5da;
+  --jw-home-border: #ffffff29;
+}
+:root.dark #root:has(.jw-home) {
+  --jw-home-seam: #1b2b25;
+  --jw-home-middle: #263f35;
+  --jw-home-end: #192e26;
+  --jw-home-muted-text: #c5d6cb;
+}
+.jw-home {
+  --background: var(--jw-home-seam);
+  --foreground: var(--jw-home-foreground);
+  --muted-foreground: var(--jw-home-muted-text);
+  --border: var(--jw-home-border);
+  --primary: #e0ebdc;
+  --primary-foreground: #20372e;
+  --muted: #ffffff16;
+  background: var(--jw-home-seam);
+}
+.jw-home-content {
+  background: linear-gradient(180deg,
+    var(--jw-home-seam) 0%,
+    var(--jw-home-seam) 5%,
+    var(--jw-home-middle) 53%,
+    var(--jw-home-end) 100%);
+}
+.jw-home .jw-introduction { background: transparent; }
+/* Blend the footer into the same homepage canvas; other routes are unchanged. */
+#root:has(.jw-home) .jw-footer {
+  --foreground: var(--jw-home-foreground);
+  --muted-foreground: var(--jw-home-muted-text);
+  --border: var(--jw-home-border);
+  background: var(--jw-home-end);
+}
+.jw-cinematic-hero {
+  background-color: var(--jw-home-seam, var(--jw-page-base));
+  --jw-hero-tail: clamp(100px, 16svh, 155px);
+}
+.jw-hero-tail {
+  height: var(--jw-hero-tail);
+  pointer-events: none;
+}
+.jw-hero-visual {
+  /* The final pixels of the photo are increasingly soft and slowly dissolve
+     into the identical foundation used by the introduction. */
+  --jw-fade-depth: calc(var(--jw-hero-tail) + 26px);
+  mask-image: linear-gradient(to bottom,
+    #000 0%,
+    #000 calc(100% - var(--jw-fade-depth)),
+    rgb(0 0 0 / .97) calc(100% - var(--jw-fade-depth) * .86),
+    rgb(0 0 0 / .85) calc(100% - var(--jw-fade-depth) * .68),
+    rgb(0 0 0 / .54) calc(100% - var(--jw-fade-depth) * .46),
+    rgb(0 0 0 / .21) calc(100% - var(--jw-fade-depth) * .24),
+    rgb(0 0 0 / .035) calc(100% - var(--jw-fade-depth) * .08),
+    transparent 100%);
+  mask-repeat: no-repeat;
+}
+.jw-hero-blur {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  height: calc(var(--jw-hero-tail) + 48px);
+  pointer-events: none;
+  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(18px);
+  -webkit-mask-image: linear-gradient(to bottom,
+    transparent 0%, rgb(0 0 0 / .08) 20%,
+    rgb(0 0 0 / .45) 42%, #000 72%, #000 100%);
+  mask-image: linear-gradient(to bottom,
+    transparent 0%, rgb(0 0 0 / .08) 20%,
+    rgb(0 0 0 / .45) 42%, #000 72%, #000 100%);
+}
+@media (max-width: 767px) {
+  .jw-cinematic-hero { --jw-hero-tail: clamp(75px, 12svh, 110px); }
+  .jw-hero-visual { --jw-fade-depth: calc(var(--jw-hero-tail) + 24px); }
+  .jw-hero-blur {
+    height: calc(var(--jw-hero-tail) + 36px);
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+  }
+}
+/* Align all process labels and headings on a shared first-line baseline. */
+.jw-process-row {
+  display: grid;
+  grid-template-columns: 2.25rem minmax(0, 1fr);
+  column-gap: .875rem;
+  row-gap: .5rem;
+  align-items: baseline;
+}
+.jw-process-row > p { grid-column: 2; }
+.jw-process-number {
+  font-variant-numeric: tabular-nums;
+  font-size: .875rem;
+  font-weight: 500;
+  letter-spacing: .025em;
+  line-height: 1.3;
+}
+@media (min-width: 768px) {
+  .jw-process-row {
+    grid-template-columns: 3rem minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: clamp(1.25rem, 3vw, 2.5rem);
+  }
+  .jw-process-row > p { grid-column: 3; }
+}
+/* Grainient is subtle and bounded to the introduction, not full-page WebGL.
+   Its fallback uses the same forest tones; the masked edges reveal the shared canvas. */
+.jw-atmosphere {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  opacity: .35;
+  background: radial-gradient(ellipse at 78% 25%, #56715d 0%, transparent 64%),
+    radial-gradient(ellipse at 12% 72%, #344e40 0%, transparent 70%);
+  mask-image: linear-gradient(to bottom, transparent, #000 24%, #000 65%, transparent);
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 24%, #000 65%, transparent);
+}
+:root.dark .jw-atmosphere {
+  background: radial-gradient(ellipse at 78% 25%, #365542 0%, transparent 65%),
+    radial-gradient(ellipse at 12% 72%, #263e32 0%, transparent 64%);
+  opacity: .28;
+}
+.jw-atmosphere > div { width: 100%; height: 100%; }
+.jw-texture-layer {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  overflow: hidden;
+}
+@media (prefers-reduced-motion: reduce) {
+  .jw-nav-desktop, .jw-nav-mobile, .jw-nav-link::after, .jw-nav-cta, .jw-mobile-menu { transition: none; }
+}
+
+/* Homepage stage 3: preserve the approved image and content placement.
+   A wider soft scrim supports the white text without putting it in a box. */
+.jw-hero-contrast {
+  background: linear-gradient(to bottom,
+    rgb(9 20 16 / .47) 0%,
+    rgb(9 20 16 / .07) 31%,
+    rgb(9 20 16 / .28) 52%,
+    rgb(9 20 16 / .58) 76%,
+    rgb(9 20 16 / .60) 100%);
+  pointer-events: none;
+}
+.jw-hero-headline {
+  text-shadow: 0 2px 12px rgb(5 13 10 / .65), 0 1px 2px rgb(5 13 10 / .55);
+}
+.jw-hero-description, .jw-hero-content .tabular-nums,
+.jw-hero-content .ml-6 {
+  text-shadow: 0 1px 5px rgb(5 13 10 / .85);
+}
+.jw-home-heading { text-wrap: balance; }
+.jw-home-eyebrow { letter-spacing: .16em; }
+.jw-home-link svg { transition: transform 220ms ease; }
+.jw-home-link:hover svg, .jw-home-link:focus-visible svg { transform: translate(2px, -2px); }
+@media (prefers-reduced-motion: reduce) {
+  .jw-home-link svg { transition: none; }
+  .jw-home-link:hover svg, .jw-home-link:focus-visible svg { transform: none; }
+}
+
+/* Stage 4: forecast-only editorial panels and schematic risk illustration. */
+.jw-forecast-kicker { letter-spacing: .13em; }
+.jw-forecast-panel {
+  box-shadow: 0 16px 54px rgb(16 28 25 / .07);
+}
+.jw-forecast-layout { align-items: start; }
+@media (min-width: 1024px) {
+  .jw-forecast-layout { grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); }
+}
+.jw-result-hero {
+  display: grid;
+  align-items: center;
+  gap: 1.25rem;
+  background: radial-gradient(ellipse at 95% 5%, color-mix(in srgb, var(--jw-page-depth) 32%, transparent), transparent 70%);
+}
+@media (min-width: 640px) {
+  .jw-result-hero { grid-template-columns: minmax(0, 1fr) minmax(0, .9fr); }
+}
+@media (min-width: 1024px) and (max-width: 1199px) {
+  .jw-result-hero { grid-template-columns: minmax(0, 1fr); }
+}
+.jw-risk-landscape {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 184px;
+  border-radius: 14px;
+}
+.jw-forecast-dates > div {
+  min-width: 0;
+  border-radius: .8rem;
+  border: 1px solid var(--border);
+  background-color: color-mix(in srgb, var(--background) 60%, var(--card));
+  padding: .85rem;
+}
+.jw-forecast-select:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+.jw-forecast-action:focus-visible { outline-color: var(--ring); }
+.jw-forecast-icon { color: var(--primary); }
+.jw-forecast-spinner { animation: jw-forecast-spin .9s linear infinite; }
+@keyframes jw-forecast-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) {
+  .jw-forecast-spinner { animation: none; }
+}
+
+/* Stage 5: station catalog and analytical chart surfaces, scoped to this route. */
+.jw-station-page { --jw-rain-stroke: #377d83; }
+:root.dark .jw-station-page { --jw-rain-stroke: #79bcbf; }
+.jw-station-control:focus-visible, .jw-period-button:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+.jw-station-marker {
+  color: var(--primary);
+  background: color-mix(in srgb, var(--muted) 62%, transparent);
+}
+.jw-station-row { border-radius: .7rem; transition: background-color 180ms ease; }
+.jw-station-row:hover, .jw-station-row:focus-visible { background-color: color-mix(in srgb, var(--muted) 65%, transparent); }
+.jw-station-arrow, .jw-station-back svg { transition: transform 200ms ease; }
+.jw-station-row:hover .jw-station-arrow, .jw-station-row:focus-visible .jw-station-arrow { transform: translateX(3px); }
+.jw-station-back:hover svg { transform: translateX(-3px); }
+.jw-period-button { color: var(--muted-foreground); }
+.jw-period-button:hover { background-color: var(--muted); }
+.jw-period-button[aria-pressed="true"] { background-color: var(--primary); color: var(--primary-foreground); }
+.jw-station-summary > div + div { border-top: 1px solid var(--border); }
+@media (min-width: 640px) {
+  .jw-station-summary > div + div { border-top: 0; border-left: 1px solid var(--border); }
+}
+.jw-history-panel, .jw-station-summary { box-shadow: 0 12px 36px rgb(16 28 25 / .055); }
+.jw-history-tooltip { box-shadow: 0 8px 24px rgb(16 28 25 / .12); max-width: min(250px, 78vw); }
+.jw-history-table tbody tr:hover { background: color-mix(in srgb, var(--muted) 65%, transparent); }
+@media (prefers-reduced-motion: reduce) {
+  .jw-station-arrow, .jw-station-back svg, .jw-station-row { transition: none; transform: none; }
+  .jw-station-row:hover .jw-station-arrow, .jw-station-row:focus-visible .jw-station-arrow, .jw-station-back:hover svg { transform: none; }
+}
+
+/* Stage 6: the evidence-led project methodology page. */
+.jw-about-page { --jw-about-baseline: #78918a; }
+:root.dark .jw-about-page { --jw-about-baseline: #829e95; }
+.jw-about-eyebrow { letter-spacing: .16em; }
+.jw-about-section-heading {
+  display: grid;
+  grid-template-columns: 2rem minmax(0, 1fr);
+  gap: .75rem;
+  align-items: baseline;
+}
+.jw-about-number { font-size: .875rem; }
+.jw-about-summary > div { border-bottom: 1px solid var(--border); }
+.jw-about-summary > div:nth-child(odd) { border-right: 1px solid var(--border); }
+.jw-about-summary > div:nth-last-child(-n + 2) { border-bottom: 0; }
+@media (min-width: 768px) {
+  .jw-about-summary > div { border-bottom: 0; border-right: 1px solid var(--border); }
+  .jw-about-summary > div:last-child { border-right: 0; }
+}
+.jw-method-flow > li + li { border-top: 1px solid var(--border); }
+.jw-about-icon { color: var(--primary); }
+@media (min-width: 640px) {
+  .jw-method-flow > li:nth-child(even) { border-left: 1px solid var(--border); }
+  .jw-method-flow > li:nth-child(2) { border-top: 0; }
+}
+@media (min-width: 1024px) {
+  .jw-method-flow > li + li { border-top: 0; border-left: 1px solid var(--border); }
+}
+.jw-method-arrow { color: var(--muted-foreground); background: var(--card); border-radius: 50%; }
+.jw-persistence-fill { background: var(--jw-about-baseline); color: #101c19; }
+.jw-about-timeline { border-left: 1px solid var(--border); }
+.jw-timeline-dot {
+  position: absolute;
+  width: 7px;
+  height: 7px;
+  left: -4px;
+  top: .4rem;
+  border-radius: 999px;
+  background: var(--primary);
+  box-shadow: 0 0 0 3px var(--card);
+}
+
+/* Shared footer: an accessible grouped layout inspired by Preline UI.
+   Inherits the homepage, neutral and forecast-specific surface tokens. */
+.jw-footer-grid > .jw-footer-brand { grid-column: 1 / -1; }
+.jw-footer-heading { letter-spacing: -.01em; }
+.jw-footer-link {
+  display: inline-flex;
+  align-items: center;
+  gap: .35rem;
+  min-height: 32px;
+  max-width: 100%;
+  font-size: .875rem;
+  line-height: 1.4;
+  color: var(--muted-foreground);
+  overflow-wrap: anywhere;
+  text-underline-offset: 4px;
+  transition: color 180ms ease;
+}
+.jw-footer-link:hover, .jw-footer-link:focus-visible { color: var(--foreground); text-decoration: underline; }
+.jw-footer-link svg { transition: transform 180ms ease; }
+.jw-footer-link:hover svg, .jw-footer-link:focus-visible svg { transform: translate(1px, -1px); }
+.jw-footer-label { color: var(--muted-foreground); }
+@media (min-width: 640px) {
+  .jw-footer-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (min-width: 1024px) {
+  .jw-footer-grid { grid-template-columns: minmax(0, 1.55fr) repeat(3, minmax(0, 1fr)); }
+  .jw-footer-grid > .jw-footer-brand { grid-column: auto; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .jw-footer-link, .jw-footer-link svg { transition: none; transform: none; }
+  .jw-footer-link:hover svg, .jw-footer-link:focus-visible svg { transform: none; }
+}
+
+/* Final small-screen polish. Desktop design and forecast palette stay unchanged. */
+@media (max-width: 1023px) {
+  .jw-site-header {
+    top: max(.25rem, env(safe-area-inset-top));
+    padding-inline: max(.75rem, env(safe-area-inset-left)) max(.75rem, env(safe-area-inset-right));
+  }
+  .jw-nav-mobile {
+    min-width: 0 !important;
+    max-width: 100% !important;
+    width: min(100%, 560px) !important;
+    margin-inline: auto;
+  }
+  .jw-site-header .jw-header-control { width: 44px; height: 44px; }
+  .jw-mobile-menu {
+    min-width: 0;
+    max-height: calc(100dvh - 96px - env(safe-area-inset-top));
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  .jw-mobile-menu a { min-height: 44px; }
+  .jw-hero-columns { gap: 1.25rem; padding-bottom: 0; }
+  .jw-hero-primary { gap: 1.4rem; }
+  .jw-hero-secondary { gap: 1rem; }
+  .jw-hero-cta { min-height: 44px; }
+}
+@media (max-width: 639px) {
+  /* Compact, thumb-friendly footer: primary links visible; extra links expandable. */
+  .jw-footer-inner { padding-top: 1.4rem; padding-bottom: max(1rem, env(safe-area-inset-bottom)); }
+  .jw-footer-grid { grid-template-columns: minmax(0, 1fr); gap: 1rem; }
+  .jw-footer-grid > .jw-footer-brand { grid-column: auto; }
+  .jw-footer-brand > a { font-size: 1.25rem; }
+  .jw-footer-brand > a svg { width: 24px; height: 24px; }
+  .jw-footer-description { margin-top: .35rem; max-width: 100%; font-size: .8125rem; }
+  .jw-footer-explore ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: .75rem; row-gap: 0; margin-top: .25rem; }
+  .jw-footer-explore ul > li { margin-block: 0 !important; }
+  .jw-footer-link { min-height: 44px; font-size: .8125rem; }
+  .jw-footer-bottom { margin-top: .65rem; border-top: 0; padding-top: 0; column-gap: .75rem; row-gap: .4rem; }
+  .jw-footer-mobile-repo { min-height: 44px; }
+  .jw-footer-disclaimer { flex-basis: 100%; max-width: 100%; }
+  .jw-footer-mobile-resources summary { list-style: none; }
+  .jw-footer-mobile-resources summary::-webkit-details-marker { display: none; }
+  .jw-footer-mobile-resources[open] summary svg { transform: rotate(180deg); }
+  .jw-footer-mobile-resources .jw-footer-link { align-items: center; }
+
+  /* Existing cinematic hero remains bottom-aligned with less wasted space. */
+  .jw-hero-content { padding-top: max(5rem, calc(env(safe-area-inset-top) + 4.5rem)); padding-bottom: 1.5rem; }
+  .jw-hero-headline { font-size: clamp(2.05rem, 8.6vw, 3.15rem); line-height: 1.08; overflow-wrap: anywhere; }
+  .jw-hero-stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .7rem; }
+  .jw-hero-stats > div { min-width: 0; gap: .3rem; }
+  .jw-hero-stats .tabular-nums { font-size: 1.12rem; }
+  .jw-hero-stats .ml-6 { font-size: .75rem; margin-left: 1.5rem; }
+  .jw-hero-description { font-size: 1rem; line-height: 1.55; }
+  .jw-hero-cta { padding-inline: 1.25rem; }
+  .jw-home-content > section > .mx-auto,
+  .jw-home-content > section.mx-auto { padding-block: 2.15rem; }
+  .jw-introduction .grid { gap: 1.15rem; }
+  .jw-home-content h2 { font-size: clamp(1.6rem, 6vw, 1.95rem); line-height: 1.2; }
+  .jw-process-row { grid-template-columns: 1.65rem minmax(0, 1fr); column-gap: .6rem; padding-block: 1.05rem; }
+  .jw-process-row h3 { font-size: 1.125rem; }
+  .jw-home-link { min-height: 44px; }
+
+  /* Every route retains natural vertical scrolling; never hide page overflow. */
+  .jw-forecast > .mx-auto, .jw-station-page > .mx-auto, .jw-about-page > .mx-auto { padding-block: 1.65rem 2.25rem; }
+  .jw-forecast h1, .jw-station-page h1, .jw-about-page h1 { font-size: clamp(1.8rem, 7vw, 2.25rem); line-height: 1.16; overflow-wrap: anywhere; }
+  .jw-forecast-layout { gap: .9rem; margin-top: 1.5rem; }
+  .jw-forecast-panel { min-width: 0; }
+  .jw-result-hero { gap: .85rem; }
+  .jw-risk-landscape { max-height: 140px; }
+  .jw-result-hero figure { max-width: 100%; }
+  .jw-forecast-dates { gap: .65rem; }
+  .jw-forecast-dates dd { overflow-wrap: anywhere; }
+  .jw-station-control, .jw-forecast-select { min-height: 44px; font-size: 16px; }
+  .jw-forecast-action { min-height: 48px; }
+  .jw-station-row { min-height: 62px; }
+  .jw-period-group { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); width: 100%; max-width: 100%; }
+  .jw-period-button { min-height: 44px; padding-inline: .55rem; }
+  .jw-station-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .jw-station-summary > div:first-child { grid-column: 1 / -1; }
+  .jw-station-summary > div { min-width: 0; padding: .85rem; }
+  .jw-station-summary > div:nth-child(3) { border-left: 1px solid var(--border); }
+  .jw-station-summary p.font-heading { font-size: 1.3rem; overflow-wrap: anywhere; }
+  .jw-history-panel { padding: .85rem; }
+  .jw-history-panel h2 { font-size: 1.2rem; }
+  .jw-history-panel .jw-chart { height: clamp(210px, 58vw, 260px); }
+  .jw-history-tooltip { max-width: min(225px, 74vw); }
+  .jw-history-table { min-width: 390px; font-size: .8125rem; }
+  .jw-history-table th, .jw-history-table td { padding: .65rem .55rem; }
+  .jw-about-section { margin-top: 2rem; padding-top: 1.3rem; }
+  .jw-about-section-heading { grid-template-columns: 1.4rem minmax(0, 1fr); gap: .5rem; }
+  .jw-about-section-heading h2 { font-size: 1.4rem; line-height: 1.2; }
+  .jw-about-summary > div { padding: .8rem; }
+  .jw-about-summary .font-heading { font-size: 1.4rem; overflow-wrap: anywhere; }
+  .jw-method-flow > li { display: grid; grid-template-columns: 2.5rem minmax(0, 1fr); column-gap: .85rem; row-gap: .25rem; padding: .9rem; }
+  .jw-method-flow > li > div:first-child { grid-row: 1 / 3; flex-direction: column; justify-content: flex-start; gap: .35rem; }
+  .jw-method-flow > li .jw-about-icon { width: 38px; height: 38px; }
+  .jw-method-flow > li h3 { margin-top: 0; }
+  .jw-method-flow > li p { margin-top: 0; }
+  .jw-about-page .jw-panel, .jw-about-limitations { min-width: 0; }
+  .jw-about-page p, .jw-about-page li { overflow-wrap: anywhere; }
+}
+@media (min-width: 480px) and (max-width: 639px) {
+  .jw-forecast-dates { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 359px) {
+  .jw-hero-stats .ml-6 { margin-left: 0; }
+  .jw-station-summary p.font-heading { font-size: 1.15rem; }
+  .jw-period-button { padding-inline: .35rem; }
+}
