@@ -1,0 +1,103 @@
+name: Monitor JalWatch production
+
+on:
+  workflow_dispatch:
+  schedule:
+    # Daily at 11:47 AM IST, after the 10:37 AM data refresh.
+    - cron: "17 6 * * *"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: jalwatch-production-monitor
+  cancel-in-progress: false
+
+jobs:
+  monitor:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    env:
+      FRONTEND_URL: https://lemon-pond-076686e00.4.azurestaticapps.net
+      API_BASE: ${{ vars.VITE_API_BASE_URL }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Check frontend and direct route
+        shell: bash
+        run: |
+          curl --fail --silent --show-error --retry 2 --max-time 30 "$FRONTEND_URL/forecast" -o "$RUNNER_TEMP/jalwatch-page.html"
+          grep -qi '<title>JalWatch' "$RUNNER_TEMP/jalwatch-page.html"
+
+      - name: Verify backend readiness and stations
+        shell: bash
+        run: |
+          case "$API_BASE" in
+            https://*/api/v1) ;;
+            *) echo "::error::VITE_API_BASE_URL is not configured correctly."; exit 1 ;;
+          esac
+          health_url="${API_BASE%/api/v1}/health"
+          ready=false
+          for attempt in 1 2 3; do
+            if curl --fail --silent --show-error --max-time 90 "$health_url" -o "$RUNNER_TEMP/jalwatch-health.json" &&
+              jq -e '.status == "ready" and .data_ready == true and .supported_stations > 0 and (.snapshot_id | type == "string")' "$RUNNER_TEMP/jalwatch-health.json" >/dev/null; then
+              ready=true
+              break
+            fi
+            if [ "$attempt" -lt 3 ]; then sleep 20; fi
+          done
+          if [ "$ready" != "true" ]; then
+            cat "$RUNNER_TEMP/jalwatch-health.json" 2>/dev/null || true
+            echo "::error::Backend or snapshot is not ready."
+            exit 1
+          fi
+          cat "$RUNNER_TEMP/jalwatch-health.json"
+          curl --fail --silent --show-error --max-time 30 "$API_BASE/stations" |
+            jq -e 'type == "array" and length > 0' >/dev/null
+
+      - name: Verify the active snapshot's freshness
+        shell: bash
+        run: |
+          sid="$(jq -r '.snapshot_id' "$RUNNER_TEMP/jalwatch-health.json")"
+          if [[ ! "$sid" =~ ^[0-9]{8}_[0-9]{6}_[0-9]{6}$ ]]; then
+            echo "::error::Invalid snapshot ID."
+            exit 1
+          fi
+          gh release download jalwatch-data --repo "$GITHUB_REPOSITORY" --pattern "snapshot-$sid.zip" --dir "$RUNNER_TEMP"
+          python - "$RUNNER_TEMP/snapshot-$sid.zip" "$sid" <<'PY'
+          import json
+          import sys
+          import zipfile
+          from datetime import date, datetime, timedelta, timezone
+          from zoneinfo import ZoneInfo
+
+          archive, expected_id = sys.argv[1:]
+          with zipfile.ZipFile(archive) as bundle:
+              manifest = json.loads(bundle.read("current_snapshot.json"))
+
+          if manifest["snapshot_id"] != expected_id:
+              raise SystemExit("Snapshot ID mismatch.")
+
+          now = datetime.now(timezone.utc)
+          today = now.astimezone(ZoneInfo("Asia/Kolkata")).date()
+          published = datetime.strptime(expected_id, "%Y%m%d_%H%M%S_%f").replace(tzinfo=timezone.utc)
+          groundwater_age = (today - date.fromisoformat(manifest["latest_valid_groundwater_date"])).days
+          weather_age = (today - date.fromisoformat(manifest["latest_weather_date"])).days
+          print(f"Snapshot: {expected_id}")
+          print(f"Groundwater age: {groundwater_age} days")
+          print(f"Weather age: {weather_age} days")
+          problems = []
+          if not timedelta(hours=-1) <= now - published <= timedelta(hours=48):
+              problems.append("Snapshot publication age exceeds the 48-hour monitoring threshold.")
+          if not 0 <= groundwater_age <= 7:
+              problems.append("Latest valid groundwater date is outside the 7-day monitoring threshold.")
+          if not 0 <= weather_age <= 10:
+              problems.append("Latest weather date is outside the 10-day monitoring threshold.")
+          if problems:
+              raise SystemExit("\n".join(problems))
+          print("Snapshot freshness checks passed.")
+          PY
+
+      - name: Record monitoring result
+        run: |
+          echo "### JalWatch production monitoring passed" >> "$GITHUB_STEP_SUMMARY"
+          echo "Frontend, backend readiness, stations and global snapshot freshness verified." >> "$GITHUB_STEP_SUMMARY"
