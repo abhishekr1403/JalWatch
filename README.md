@@ -4,12 +4,14 @@
 
 JalWatch is an experimental, end-to-end machine learning application that forecasts relative seasonal groundwater risk at supported monitoring stations. It combines historical groundwater telemetry, rainfall observations, and seasonal patterns in a responsive web application.
 
-[![Live application](https://img.shields.io/badge/Live%20application-Open%20JalWatch-287C61)](https://lemon-pond-076686e00.4.azurestaticapps.net)
+[![Live application](https://img.shields.io/badge/Live%20application-Open%20JalWatch-287C61)](https://jalwatch.devs.li)
 [![Backend CI/CD](https://github.com/abhishekr1403/JalWatch/actions/workflows/publish-backend.yaml/badge.svg)](https://github.com/abhishekr1403/JalWatch/actions/workflows/publish-backend.yaml)
 [![Data refresh](https://github.com/abhishekr1403/JalWatch/actions/workflows/refresh-data.yaml/badge.svg)](https://github.com/abhishekr1403/JalWatch/actions/workflows/refresh-data.yaml)
 [![Production monitoring](https://github.com/abhishekr1403/JalWatch/actions/workflows/monitor-prediction.yaml/badge.svg)](https://github.com/abhishekr1403/JalWatch/actions/workflows/monitor-prediction.yaml)
 
-**Live demo:** [JalWatch](https://lemon-pond-076686e00.4.azurestaticapps.net)
+**Live demo:** [JalWatch](https://jalwatch.devs.li)
+
+**Fallback Azure URL:** [Open JalWatch on Azure](https://lemon-pond-076686e00.4.azurestaticapps.net)
 
 > Research and public-awareness prototype, not an official groundwater availability, safety or drought assessment. Forecasts depend on the availability and quality of monitoring observations.
 
