@@ -15,14 +15,14 @@ MAX_ATTEMPTS = 3
 RETRYABLE_STATUS = {408, 429, 500, 502, 503, 504}
 
 
-def _request_weather(params):
+def _request_weather(session, params):
     for attempt in range(1, MAX_ATTEMPTS + 1):
         retry_after = None
         try:
-            response = requests.get(
+            response = session.get(
                 WEATHER_URL,
                 params=params,
-                timeout=(15, 120)
+                timeout=(60, 120)
             )
             response.raise_for_status()
             return response.json()
@@ -34,12 +34,14 @@ def _request_weather(params):
             if attempt == MAX_ATTEMPTS:
                 raise
             retry_after = response.headers.get("Retry-After")
+            failure = f"HTTP {response.status_code}"
 
-        except (requests.exceptions.Timeout, requests.exceptions.ConnectionError):
+        except (requests.exceptions.Timeout, requests.exceptions.ConnectionError) as error:
+            failure = type(error).__name__
             if attempt == MAX_ATTEMPTS:
                 raise
 
-        delay = 5 * (2 ** (attempt - 1))
+        delay = 15 * (2 ** (attempt - 1))
         if retry_after:
             try:
                 # Retry-After is usually a delay in seconds. If the server asks
@@ -62,7 +64,7 @@ def _request_weather(params):
 
         print(
             f"Weather request failed for {params['latitude']}, "
-            f"{params['longitude']} (attempt {attempt}/{MAX_ATTEMPTS}). "
+            f"{params['longitude']} ({failure}; attempt {attempt}/{MAX_ATTEMPTS}). "
             f"Retrying in {delay:.0f}s.",
             flush=True
         )
@@ -78,73 +80,76 @@ def refresh_weather(existing_weather, stations, cutoff_date):
 
     updates = []
 
-    for _, grid in grids.iterrows():
+    # Reuse the HTTPS connection when supported by the server.
+    with requests.Session() as session:
+        for _, grid in grids.iterrows():
 
-        lat = grid["grid_latitude"]
-        lon = grid["grid_longitude"]
+            lat = grid["grid_latitude"]
+            lon = grid["grid_longitude"]
 
-        history = existing_weather[
-            existing_weather["grid_latitude"].eq(lat)
-            & existing_weather["grid_longitude"].eq(lon)
-        ]
+            history = existing_weather[
+                existing_weather["grid_latitude"].eq(lat)
+                & existing_weather["grid_longitude"].eq(lon)
+            ]
 
-        if history.empty:
-            raise ValueError(
-                f"Missing historical weather grid: {lat}, {lon}"
+            if history.empty:
+                raise ValueError(
+                    f"Missing historical weather grid: {lat}, {lon}"
+                )
+
+            start_date = (
+                history["date"].max()
+                + pd.Timedelta(days=1)
             )
 
-        start_date = (
-            history["date"].max()
-            + pd.Timedelta(days=1)
-        )
+            if start_date > cutoff_date:
+                continue
 
-        if start_date > cutoff_date:
-            continue
+            data = _request_weather(
+                session,
+                params={
+                    "latitude": lat,
+                    "longitude": lon,
+                    "start_date": str(start_date.date()),
+                    "end_date": str(cutoff_date.date()),
+                    "daily": "precipitation_sum",
+                    "models": "era5",
+                    "timezone": "Asia/Kolkata",
+                    "cell_selection": "nearest",
+                    "elevation": "nan"
+                }
+            )
 
-        data = _request_weather(
-            params={
-                "latitude": lat,
-                "longitude": lon,
-                "start_date": str(start_date.date()),
-                "end_date": str(cutoff_date.date()),
-                "daily": "precipitation_sum",
-                "models": "era5",
-                "timezone": "Asia/Kolkata",
-                "cell_selection": "nearest",
-                "elevation": "nan"
-            }
-        )
+            expected_dates = pd.date_range(
+                start_date,
+                cutoff_date
+            ).strftime("%Y-%m-%d").tolist()
 
-        expected_dates = pd.date_range(
-            start_date,
-            cutoff_date
-        ).strftime("%Y-%m-%d").tolist()
+            assert data["daily"]["time"] == expected_dates
 
-        assert data["daily"]["time"] == expected_dates
+            assert np.isclose(
+                data["latitude"], lat, atol=0.01, rtol=0
+            )
 
-        assert np.isclose(
-            data["latitude"], lat, atol=0.01, rtol=0
-        )
+            assert np.isclose(
+                data["longitude"], lon, atol=0.01, rtol=0
+            )
 
-        assert np.isclose(
-            data["longitude"], lon, atol=0.01, rtol=0
-        )
+            update = pd.DataFrame({
+                "date": pd.to_datetime(data["daily"]["time"]),
+                "precipitation_mm": data["daily"]["precipitation_sum"],
+                "grid_latitude": lat,
+                "grid_longitude": lon
+            })
 
-        update = pd.DataFrame({
-            "date": pd.to_datetime(data["daily"]["time"]),
-            "precipitation_mm": data["daily"]["precipitation_sum"],
-            "grid_latitude": lat,
-            "grid_longitude": lon
-        })
+            if not update["precipitation_mm"].ge(0).all():
+                raise ValueError("Invalid precipitation response.")
 
-        if not update["precipitation_mm"].ge(0).all():
-            raise ValueError("Invalid precipitation response.")
+            updates.append(update)
 
-        updates.append(update)
+            print(f"Weather updated: {lat}, {lon}", flush=True)
 
-        print(f"Weather updated: {lat}, {lon}", flush=True)
-
-        time.sleep(0.2)
+            time.sleep(1.0)
 
     if not updates:
         return existing_weather
