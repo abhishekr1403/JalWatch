@@ -25,8 +25,51 @@ jobs:
       - name: Check frontend and direct route
         shell: bash
         run: |
-          curl --fail --silent --show-error --retry 2 --max-time 30 "$FRONTEND_URL/forecast" -o "$RUNNER_TEMP/jalwatch-page.html"
-          grep -qi '<title>JalWatch' "$RUNNER_TEMP/jalwatch-page.html"
+          curl --location --compressed --fail --silent --show-error --retry 2 --max-time 30 \
+            --write-out 'Frontend HTTP %{http_code}; content type %{content_type}\n' \
+            "$FRONTEND_URL/forecast" -o "$RUNNER_TEMP/jalwatch-page.html"
+          python - "$RUNNER_TEMP/jalwatch-page.html" <<'PY'
+          from html.parser import HTMLParser
+          from pathlib import Path
+          import sys
+
+          class ReactShell(HTMLParser):
+              def __init__(self):
+                  super().__init__()
+                  self.root = False
+                  self.bundle = False
+                  self.in_title = False
+                  self.title = []
+
+              def handle_starttag(self, tag, attrs):
+                  attrs = dict(attrs)
+                  if attrs.get("id") == "root":
+                      self.root = True
+                  if tag == "script":
+                      src = attrs.get("src", "")
+                      if "/assets/" in src and src.split("?", 1)[0].endswith(".js"):
+                          self.bundle = True
+                  if tag == "title":
+                      self.in_title = True
+
+              def handle_endtag(self, tag):
+                  if tag == "title":
+                      self.in_title = False
+
+              def handle_data(self, data):
+                  if self.in_title:
+                      self.title.append(data)
+
+          page = Path(sys.argv[1]).read_text(encoding="utf-8", errors="replace")
+          parser = ReactShell()
+          parser.feed(page)
+          title = " ".join("".join(parser.title).split()) or "(none)"
+          print(f"Received title: {title[:160]}")
+          print(f"React root: {parser.root}; Vite JavaScript bundle: {parser.bundle}")
+          if not (parser.root and parser.bundle):
+              raise SystemExit("Frontend did not serve the expected React application shell.")
+          print("Frontend route serves the React application shell.")
+          PY
 
       - name: Verify backend readiness and stations
         shell: bash
