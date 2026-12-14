@@ -10,6 +10,65 @@ WEATHER_URL = (
 )
 
 
+# Retry only temporary network/API failures; fail immediately on bad requests.
+MAX_ATTEMPTS = 3
+RETRYABLE_STATUS = {408, 429, 500, 502, 503, 504}
+
+
+def _request_weather(params):
+    for attempt in range(1, MAX_ATTEMPTS + 1):
+        retry_after = None
+        try:
+            response = requests.get(
+                WEATHER_URL,
+                params=params,
+                timeout=(15, 120)
+            )
+            response.raise_for_status()
+            return response.json()
+
+        except requests.exceptions.HTTPError as error:
+            response = error.response
+            if response is None or response.status_code not in RETRYABLE_STATUS:
+                raise
+            if attempt == MAX_ATTEMPTS:
+                raise
+            retry_after = response.headers.get("Retry-After")
+
+        except (requests.exceptions.Timeout, requests.exceptions.ConnectionError):
+            if attempt == MAX_ATTEMPTS:
+                raise
+
+        delay = 5 * (2 ** (attempt - 1))
+        if retry_after:
+            try:
+                # Retry-After is usually a delay in seconds. If the server asks
+                # for longer than our bounded retry window, fail safely.
+                delay = max(delay, int(retry_after))
+            except ValueError:
+                from datetime import datetime, timezone
+                from email.utils import parsedate_to_datetime
+
+                try:
+                    retry_time = parsedate_to_datetime(retry_after)
+                    if retry_time.tzinfo is None:
+                        retry_time = retry_time.replace(tzinfo=timezone.utc)
+                    delay = max(delay, (retry_time - datetime.now(timezone.utc)).total_seconds())
+                except (TypeError, ValueError, OverflowError):
+                    pass
+
+        if delay > 120:
+            raise RuntimeError("Weather API requested a retry delay exceeding 120 seconds.")
+
+        print(
+            f"Weather request failed for {params['latitude']}, "
+            f"{params['longitude']} (attempt {attempt}/{MAX_ATTEMPTS}). "
+            f"Retrying in {delay:.0f}s.",
+            flush=True
+        )
+        time.sleep(delay)
+
+
 def refresh_weather(existing_weather, stations, cutoff_date):
 
     grids = stations[[
@@ -42,8 +101,7 @@ def refresh_weather(existing_weather, stations, cutoff_date):
         if start_date > cutoff_date:
             continue
 
-        response = requests.get(
-            WEATHER_URL,
+        data = _request_weather(
             params={
                 "latitude": lat,
                 "longitude": lon,
@@ -54,13 +112,8 @@ def refresh_weather(existing_weather, stations, cutoff_date):
                 "timezone": "Asia/Kolkata",
                 "cell_selection": "nearest",
                 "elevation": "nan"
-            },
-            timeout=(15, 120)
+            }
         )
-
-        response.raise_for_status()
-
-        data = response.json()
 
         expected_dates = pd.date_range(
             start_date,
@@ -89,7 +142,7 @@ def refresh_weather(existing_weather, stations, cutoff_date):
 
         updates.append(update)
 
-        print(f"Weather updated: {lat}, {lon}")
+        print(f"Weather updated: {lat}, {lon}", flush=True)
 
         time.sleep(0.2)
 
