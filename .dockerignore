@@ -1,0 +1,26 @@
+# Backend build context: allow only the files that Docker needs.
+*
+!pyproject.toml
+!uv.lock
+!backend/
+!backend/__init__.py
+!backend/app/
+!backend/app/**
+!src/
+!src/**
+!models/
+!models/jalwatch_v1/
+!models/jalwatch_v1/**
+
+# Exclude caches, secrets and accidental editor/environment files.
+**/__pycache__
+**/*.pyc
+**/*.pyo
+**/.env
+**/.env.*
+**/.venv
+**/node_modules
+**/.ipynb_checkpoints
+**/.git
+**/.idea
+**/.vscode
