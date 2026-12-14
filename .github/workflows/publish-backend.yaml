@@ -1,0 +1,99 @@
+name: Publish JalWatch backend image
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'backend/**'
+      - 'src/**'
+      - 'models/jalwatch_v1/**'
+      - 'Dockerfile'
+      - '.dockerignore'
+      - 'pyproject.toml'
+      - 'uv.lock'
+      - '.github/workflows/publish-backend.yaml'
+
+permissions:
+  contents: read
+  packages: write
+
+concurrency:
+  group: jalwatch-backend-main
+  cancel-in-progress: true
+
+jobs:
+  publish:
+    # Do not publish an experimental branch to the production tag.
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set image name
+        shell: bash
+        run: |
+          echo "IMAGE=ghcr.io/${GITHUB_REPOSITORY,,}/backend" >> "$GITHUB_ENV"
+
+      - name: Build production image
+        shell: bash
+        run: |
+          docker build --platform linux/amd64 \
+            --label "org.opencontainers.image.source=https://github.com/$GITHUB_REPOSITORY" \
+            --label "org.opencontainers.image.revision=$GITHUB_SHA" \
+            --tag "$IMAGE:$GITHUB_SHA" .
+
+      - name: Verify container with latest public data snapshot
+        shell: bash
+        run: |
+          docker run -d --name jalwatch-ci --memory 1g --cpus 0.5 \
+            -p 127.0.0.1:8000:8000 \
+            -e JALWATCH_SNAPSHOT_REPOSITORY="$GITHUB_REPOSITORY" \
+            "$IMAGE:$GITHUB_SHA"
+
+          for attempt in $(seq 1 60); do
+            if curl --fail --silent --max-time 5 http://127.0.0.1:8000/health \
+              | jq -e '.data_ready == true and .supported_stations > 0 and (.snapshot_id | type == "string")'; then
+              echo "Backend verified with public snapshot."
+              exit 0
+            fi
+            if [ "$(docker inspect -f '{{.State.Running}}' jalwatch-ci)" != "true" ]; then
+              break
+            fi
+            sleep 3
+          done
+
+          echo "::error::Container failed readiness verification."
+          exit 1
+
+      - name: Show smoke-test logs
+        if: always()
+        run: |
+          docker logs jalwatch-ci 2>&1 || true
+          docker rm -f jalwatch-ci >/dev/null 2>&1 || true
+
+      - name: Authenticate to GitHub Container Registry
+        env:
+          GHCR_TOKEN: ${{ github.token }}
+        run: |
+          printf '%s' "$GHCR_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+
+      - name: Publish verified image
+        run: |
+          docker push "$IMAGE:$GITHUB_SHA"
+          docker tag "$IMAGE:$GITHUB_SHA" "$IMAGE:latest"
+          docker push "$IMAGE:latest"
+          {
+            echo "### JalWatch backend image"
+            echo ""
+            echo "- Version: \`$IMAGE:$GITHUB_SHA\`"
+            echo "- Latest: \`$IMAGE:latest\`"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Log out of registry
+        if: always()
+        run: docker logout ghcr.io || true
