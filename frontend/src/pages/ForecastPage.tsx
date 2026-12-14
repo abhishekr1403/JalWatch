@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, useState, type FormEvent } from "react"
 import { motion, useReducedMotion } from "framer-motion"
+import { LoadingIndicator } from "@/components/ui/loading-state"
 import { ArrowRight, CalendarDays, Droplets, Info, LoaderCircle, MapPin } from "lucide-react"
 import {
   getStations,
@@ -173,6 +174,7 @@ function ForecastPlaceholder({ predicting }: { predicting: boolean }) {
           <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
             {predicting ? "The model is preparing your forecast from the available data." : "Select an available monitoring station to see its upcoming seasonal groundwater risk."}
           </p>
+          {predicting && <LoadingIndicator label="Generating forecast..." className="mt-4" />}
         </div>
         <figure className="min-w-0"><RiskLandscape risk={null} /><figcaption className="mt-2 text-xs text-muted-foreground">Conceptual station illustration.</figcaption></figure>
       </div>
@@ -289,7 +291,7 @@ export default function ForecastPage() {
             </div>
             <p className="mt-2 text-sm text-muted-foreground">No historical readings or rainfall values are required from you.</p>
 
-            {loadingStations && <p role="status" className="mt-4 text-sm">Loading monitoring stations…</p>}
+            {loadingStations && <LoadingIndicator label="Loading monitoring stations..." className="mt-4" />}
             {stationError && (
               <div role="alert" className="mt-4 space-y-3">
                 <p className="text-sm">{stationError}</p>
@@ -318,7 +320,7 @@ export default function ForecastPage() {
 
             <div aria-live="polite" className="jw-availability mt-5 rounded-lg border border-border bg-background p-3 text-sm">
               {!stationId && <p className="text-muted-foreground">Choose a station to check forecast availability.</p>}
-              {checking && <p>Checking forecast availability…</p>}
+              {checking && <LoadingIndicator label="Checking forecast availability..." />}
               {availabilityError && (
                 <div className="space-y-3">
                   <p>{availabilityError}</p>
@@ -341,7 +343,7 @@ export default function ForecastPage() {
             </div>
 
             <button type="submit" className={`${buttonClasses} mt-6 w-full`} disabled={!canPredict}>
-              {predicting ? <><LoaderCircle size={17} className="jw-forecast-spinner" aria-hidden="true" /> Generating forecast…</> : <>Generate forecast <ArrowRight size={17} aria-hidden="true" /></>}
+              {predicting ? <><LoaderCircle size={17} className="shrink-0 motion-safe:animate-spin" aria-hidden="true" /> Generating forecast…</> : <>Generate forecast <ArrowRight size={17} aria-hidden="true" /></>}
             </button>
             {predictionError && <p role="alert" className="mt-4 text-sm">{predictionError}</p>}
           </form>

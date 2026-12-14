@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react"
+import { HistorySkeleton, LoadingIndicator, StationCatalogSkeleton } from "@/components/ui/loading-state"
 import { ArrowLeft, ArrowRight, CalendarDays, CloudRain, Droplets, Info, MapPin, Search } from "lucide-react"
 import { Link, useParams } from "react-router-dom"
 import {
@@ -230,7 +231,7 @@ function Detail({ station }: { station: Station }) {
       <h1 className="font-heading mt-6 text-3xl font-medium tracking-tight break-words sm:text-4xl md:text-5xl">{station.station_name}</h1>
       <p className="mt-3 flex flex-wrap items-center gap-2 text-sm text-muted-foreground"><MapPin size={16} aria-hidden="true"/> {station.district} <span aria-hidden="true">·</span> <span className="tabular-nums">{station.latitude.toFixed(4)}° N, {station.longitude.toFixed(4)}° E</span></p>
       <div className="jw-panel mt-6 rounded-2xl border border-border bg-card p-4 text-sm sm:p-5" aria-live="polite">
-        {availabilityError ? <p>Availability check failed: {availabilityError} <button type="button" className="underline" onClick={reload}>Retry</button></p> : !availability ? <p>Checking current forecast availability…</p> :
+        {availabilityError ? <p>Availability check failed: {availabilityError} <button type="button" className="underline" onClick={reload}>Retry</button></p> : !availability ? <LoadingIndicator label="Checking current forecast availability..." /> :
           availability.available ? <div className="flex flex-wrap items-center justify-between gap-3"><p style={{color: "var(--risk-normal)"}}>Forecast available · origin: {formatDate(availability.forecast_origin)}</p><Link to="/forecast" className={btn}>Open forecast <ArrowRight size={16} aria-hidden="true"/></Link></div> :
           <p>Forecast unavailable: {availability.reason || "Insufficient recent observations."} Historical records may still be viewed.</p>}
       </div>
@@ -244,7 +245,7 @@ function Detail({ station }: { station: Station }) {
           </div>
         </div>
       </div>
-      {historyLoading && <p className="mt-6 text-sm" role="status">Loading observations…</p>}
+      {historyLoading && <HistorySkeleton />}
       {historyError && <div role="alert" className="mt-6 space-y-3"><p>{historyError}</p><button className={btn} type="button" onClick={reload}>Retry</button></div>}
       {history && <HistoryCharts history={history} />}
       {history && <p className="mt-6 flex items-start gap-2 text-xs leading-relaxed text-muted-foreground"><Info size={15} className="mt-0.5 shrink-0" aria-hidden="true"/><span>Latest valid groundwater date in the snapshot: {formatDate(history.latest_valid_groundwater_date)}. Latest weather date: {formatDate(history.latest_weather_date)}. Historical observations are not forecasts.</span></p>}
@@ -273,7 +274,7 @@ export default function StationInsightsPage() {
   return (
     <main className="jw-station-page min-w-0 text-foreground">
       <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 md:py-16">
-        {loading ? <p role="status">Loading monitoring stations…</p> : error ? (
+        {loading ? <StationCatalogSkeleton detail={Boolean(stationId)} /> : error ? (
           <div role="alert" className="space-y-3"><p>{error}</p><button type="button" className={btn} onClick={() => { setError(""); setLoading(true); setRetry(n => n + 1) }}>Retry</button></div>
         ) : stationId ? (
           station ? <Detail key={station.station_id} station={station} /> : <><h1 className="font-heading text-4xl">Station not found</h1><Link to="/stations" className="mt-4 inline-block underline">Return to all stations</Link></>
