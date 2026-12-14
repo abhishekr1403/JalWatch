@@ -1,0 +1,49 @@
+name: Refresh JalWatch data
+
+on:
+  workflow_dispatch:
+  schedule:
+    # Daily at 10:37 AM IST (05:07 UTC), away from the busy top of the hour.
+    - cron: "7 5 * * *"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: jalwatch-data-refresh
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GITHUB_REPOSITORY: ${{ github.repository }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          version: "0.13.13"
+          enable-cache: true
+
+      - name: Install Python and locked runtime dependencies
+        run: |
+          uv python install 3.12
+          uv sync --python 3.12 --locked --no-dev --no-install-project
+
+      - name: Restore the last validated snapshot
+        run: |
+          uv run --no-sync python -m src.data.snapshot_store pull --repository "$GITHUB_REPOSITORY"
+          cp data/processed/snapshots/current_snapshot.json "$RUNNER_TEMP/previous-snapshot.json"
+
+      - name: Refresh groundwater and weather observations
+        run: uv run --no-sync python -m src.refresh_data
+
+      - name: Validate and publish the new versioned snapshot
+        run: |
+          bundle="$(uv run --no-sync python -m src.data.snapshot_store pack --previous-manifest "$RUNNER_TEMP/previous-snapshot.json")"
+          gh release upload jalwatch-data "$bundle" --repo "$GITHUB_REPOSITORY"

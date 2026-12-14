@@ -1,10 +1,19 @@
 import hashlib
+import logging
+import os
+import time
+from pathlib import Path
 import pandas as pd
 import json
-from threading import Lock
+from threading import Lock, Thread
+
+from src.data.snapshot_store import pull_latest_snapshot
 
 from ..core.config import MODEL_DIR
 from ..core.config import SNAPSHOT_DIR
+
+logger = logging.getLogger(__name__)
+
 
 class DataUnavailableError(RuntimeError):
     pass
@@ -35,6 +44,19 @@ class DataService:
 
         self._snapshot = None
         self._snapshot_lock = Lock()
+
+        # Local mode continues to use the existing read-only Docker bind mount.
+        # Cloud mode caches the release asset in writable, disposable storage.
+        self._snapshot_repository = os.getenv("JALWATCH_SNAPSHOT_REPOSITORY", "").strip()
+        default_dir = Path("/tmp/jalwatch-snapshots") if self._snapshot_repository else SNAPSHOT_DIR
+        self.snapshot_dir = Path(os.getenv("JALWATCH_SNAPSHOT_DIR", str(default_dir)))
+        self._remote_lock = Lock()
+        self._remote_running = False
+        self._next_remote_check = 0.0
+
+        if self._snapshot_repository:
+            self._remote_running = True
+            self._sync_remote_snapshot()
 
         assert self.stations["public_station_id"].is_unique
 
@@ -84,11 +106,37 @@ class DataService:
 
         return result
 
+    def _sync_remote_snapshot(self):
+        retry_delay = 1800
+        try:
+            manifest = pull_latest_snapshot(self._snapshot_repository, self.snapshot_dir)
+            logger.info("JalWatch snapshot available: %s", manifest["snapshot_id"])
+        except Exception as error:
+            # A failed download never replaces the active snapshot pointer.
+            retry_delay = 300
+            logger.warning("Could not refresh remote snapshot; retaining last available data: %s", type(error).__name__)
+        finally:
+            with self._remote_lock:
+                self._remote_running = False
+                self._next_remote_check = time.monotonic() + retry_delay
+
+    def _maybe_refresh_remote_snapshot(self):
+        if not self._snapshot_repository:
+            return
+        with self._remote_lock:
+            if self._remote_running or time.monotonic() < self._next_remote_check:
+                return
+            self._remote_running = True
+            Thread(target=self._sync_remote_snapshot, daemon=True).start()
+
     def get_snapshot(self):
+
+        # Never block ordinary reads while an existing cache is being updated.
+        self._maybe_refresh_remote_snapshot()
 
         with self._snapshot_lock:
 
-            pointer = SNAPSHOT_DIR / "current_snapshot.json"
+            pointer = self.snapshot_dir / "current_snapshot.json"
 
             try:
 
@@ -104,7 +152,7 @@ class DataService:
                 ):
                     return self._snapshot
 
-                directory = SNAPSHOT_DIR / snapshot_id
+                directory = self.snapshot_dir / snapshot_id
 
                 groundwater = pd.read_csv(
                     directory / "groundwater_daily.csv",
