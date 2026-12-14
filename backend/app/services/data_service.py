@@ -113,8 +113,31 @@ class DataService:
             logger.info("JalWatch snapshot available: %s", manifest["snapshot_id"])
         except Exception as error:
             # A failed download never replaces the active snapshot pointer.
-            retry_delay = 300
-            logger.warning("Could not refresh remote snapshot; retaining last available data: %s", type(error).__name__)
+            has_snapshot = (self.snapshot_dir / "current_snapshot.json").is_file()
+            response = getattr(error, "response", None)
+            status = getattr(response, "status_code", None)
+            headers = getattr(response, "headers", {})
+            remaining = headers.get("X-RateLimit-Remaining", "unknown")
+
+            # On a cold start, retry transient failures sooner. Respect rate
+            # limits and keep ordinary refresh failures on the five-minute interval.
+            retry_delay = 300 if has_snapshot or status in (401, 403, 404, 429) else 30
+            try:
+                if headers.get("Retry-After"):
+                    retry_delay = max(retry_delay, int(headers["Retry-After"]))
+                if remaining == "0" and headers.get("X-RateLimit-Reset"):
+                    retry_delay = max(
+                        retry_delay,
+                        int(headers["X-RateLimit-Reset"]) - time.time() + 1
+                    )
+            except (TypeError, ValueError):
+                pass
+
+            logger.warning(
+                "Could not refresh remote snapshot; cached_snapshot=%s; "
+                "error=%s; http_status=%s; rate_limit_remaining=%s; retry_in=%.0fs",
+                has_snapshot, type(error).__name__, status, remaining, retry_delay
+            )
         finally:
             with self._remote_lock:
                 self._remote_running = False

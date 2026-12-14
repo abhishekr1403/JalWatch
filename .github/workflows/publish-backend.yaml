@@ -47,18 +47,23 @@ jobs:
             --label "org.opencontainers.image.revision=$GITHUB_SHA" \
             --tag "$IMAGE:$GITHUB_SHA" .
 
-      - name: Verify container with latest public data snapshot
+      - name: Verify container with latest data snapshot
+        env:
+          JALWATCH_SNAPSHOT_TOKEN: ${{ github.token }}
         shell: bash
         run: |
           docker run -d --name jalwatch-ci --memory 1g --cpus 0.5 \
             -p 127.0.0.1:8000:8000 \
             -e JALWATCH_SNAPSHOT_REPOSITORY="$GITHUB_REPOSITORY" \
+            -e JALWATCH_SNAPSHOT_TOKEN \
             "$IMAGE:$GITHUB_SHA"
 
           for attempt in $(seq 1 60); do
             if curl --fail --silent --max-time 5 http://127.0.0.1:8000/health \
-              | jq -e '.data_ready == true and .supported_stations > 0 and (.snapshot_id | type == "string")'; then
-              echo "Backend verified with public snapshot."
+              | jq -e '.data_ready == true and .supported_stations > 0 and (.snapshot_id | type == "string")' >/dev/null; then
+              echo "Backend verified with current snapshot."
+              curl --fail --silent --max-time 5 http://127.0.0.1:8000/health
+              echo
               exit 0
             fi
             if [ "$(docker inspect -f '{{.State.Running}}' jalwatch-ci)" != "true" ]; then
@@ -67,6 +72,9 @@ jobs:
             sleep 3
           done
 
+          echo "Last health response:"
+          curl --silent --max-time 5 http://127.0.0.1:8000/health || true
+          echo
           echo "::error::Container failed readiness verification."
           exit 1
 
