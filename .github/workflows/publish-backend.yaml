@@ -37,12 +37,12 @@ jobs:
       - name: Set image name
         shell: bash
         run: |
-          echo "IMAGE=ghcr.io/${GITHUB_REPOSITORY,,}/backend" >> "$GITHUB_ENV"
+          echo "IMAGE=ghcr.io/${GITHUB_REPOSITORY,,}-backend" >> "$GITHUB_ENV"
 
       - name: Build production image
         shell: bash
         run: |
-          docker build --platform linux/amd64 \
+          docker buildx build --load --platform linux/amd64 --provenance=false --sbom=false \
             --label "org.opencontainers.image.source=https://github.com/$GITHUB_REPOSITORY" \
             --label "org.opencontainers.image.revision=$GITHUB_SHA" \
             --tag "$IMAGE:$GITHUB_SHA" .
@@ -87,6 +87,8 @@ jobs:
           docker push "$IMAGE:$GITHUB_SHA"
           docker tag "$IMAGE:$GITHUB_SHA" "$IMAGE:latest"
           docker push "$IMAGE:latest"
+          docker manifest inspect "$IMAGE:$GITHUB_SHA" >/dev/null
+          docker manifest inspect "$IMAGE:latest" >/dev/null
           {
             echo "### JalWatch backend image"
             echo ""
