@@ -20,7 +20,7 @@ permissions:
 
 concurrency:
   group: jalwatch-backend-main
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   publish:
@@ -107,3 +107,53 @@ jobs:
       - name: Log out of registry
         if: always()
         run: docker logout ghcr.io || true
+
+  deploy:
+    name: Deploy verified backend to Azure
+    needs: publish
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      id-token: write
+
+    steps:
+      - name: Authenticate to Azure with OIDC
+        uses: azure/login@a641126d1b8aa4d1fa005f4f92df94a3a4c4c906 # v3.1.0
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Deploy commit-specific image and check revision
+        shell: bash
+        run: |
+          image="ghcr.io/${GITHUB_REPOSITORY,,}-backend:$GITHUB_SHA"
+          revision="$(az containerapp update --name jalwatch-backend --resource-group jalwatch-rg --image "$image" --query properties.latestRevisionName --output tsv)"
+          if [ -z "$revision" ]; then
+            echo "::error::Azure did not return a revision name."
+            exit 1
+          fi
+          fqdn="$(az containerapp show --name jalwatch-backend --resource-group jalwatch-rg --query properties.configuration.ingress.fqdn --output tsv)"
+          if [ -z "$fqdn" ]; then
+            echo "::error::Azure ingress URL unavailable."
+            exit 1
+          fi
+          for attempt in $(seq 1 30); do
+            ready="$(az containerapp show --name jalwatch-backend --resource-group jalwatch-rg --query properties.latestReadyRevisionName --output tsv)"
+            if [ "$ready" = "$revision" ] && curl --fail --silent --max-time 10 "https://$fqdn/health" | jq -e '.data_ready == true and .supported_stations > 0' >/dev/null; then
+              echo "Azure revision $revision is ready with validated data."
+              echo "### Azure deployment successful" >> "$GITHUB_STEP_SUMMARY"
+              echo "- Image: $image" >> "$GITHUB_STEP_SUMMARY"
+              echo "- Revision: $revision" >> "$GITHUB_STEP_SUMMARY"
+              echo "- Backend: https://$fqdn" >> "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
+            sleep 10
+          done
+          echo "Last health response:"
+          curl --silent --max-time 10 "https://$fqdn/health" || true
+          echo
+          echo "::error::Azure revision or data readiness did not verify in time."
+          exit 1
