@@ -18,7 +18,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 12
     env:
-      FRONTEND_URL: https://lemon-pond-076686e00.4.azurestaticapps.net
+      FRONTEND_URL: https://jalwatch.devs.li
       API_BASE: ${{ vars.VITE_API_BASE_URL }}
       GH_TOKEN: ${{ github.token }}
     steps:
@@ -94,8 +94,9 @@ jobs:
             exit 1
           fi
           cat "$RUNNER_TEMP/jalwatch-health.json"
-          curl --fail --silent --show-error --max-time 30 "$API_BASE/stations" |
-            jq -e 'type == "array" and length > 0' >/dev/null
+          curl --fail --silent --show-error --max-time 30 "$API_BASE/stations" \
+            -o "$RUNNER_TEMP/jalwatch-stations.json"
+          jq -e 'type == "array" and length > 0' "$RUNNER_TEMP/jalwatch-stations.json" >/dev/null
 
       - name: Verify the active snapshot's freshness
         shell: bash
@@ -140,7 +141,48 @@ jobs:
           print("Snapshot freshness checks passed.")
           PY
 
+      - name: Smoke-test an available station forecast
+        shell: bash
+        run: |
+          stations="$RUNNER_TEMP/jalwatch-stations.json"
+          station_id=""
+          # Prefer the previously validated station, then try up to 9 others.
+          while IFS= read -r candidate; do
+            if curl --fail --silent --show-error --max-time 15 \
+              "$API_BASE/stations/$candidate/availability" \
+              -o "$RUNNER_TEMP/jalwatch-availability.json" &&
+              jq -e '.available == true' "$RUNNER_TEMP/jalwatch-availability.json" >/dev/null; then
+              station_id="$candidate"
+              break
+            fi
+          done < <(jq -r '[.[] | .station_id | select(type == "string" and test("^jw-[a-zA-Z0-9]+$"))] | unique | sort_by(if . == "jw-303f91591430" then 0 else 1 end) | .[:10][]' "$stations")
+
+          if [ -z "$station_id" ]; then
+            echo "::error::No forecast-eligible station found in the 10-station smoke-test sample."
+            exit 1
+          fi
+
+          payload="$(jq -nc --arg station_id "$station_id" '{station_id: $station_id}')"
+          curl --fail --silent --show-error --max-time 45 \
+            -H 'Content-Type: application/json' \
+            -H "Origin: $FRONTEND_URL" \
+            -d "$payload" "$API_BASE/predictions" \
+            -o "$RUNNER_TEMP/jalwatch-prediction.json"
+          jq -e --arg sid "$station_id" '
+            .station_id == $sid
+            and (.risk_class as $risk | ["Normal","Moderate","High"] | index($risk) != null)
+            and .data_status == "available"
+            and (.forecast_origin | type == "string")
+            and (.target_start_date | type == "string")
+            and (.target_end_date | type == "string")
+            and (.class_scores | [.Normal, .Moderate, .High] |
+                 all(.[]; type == "number" and . >= 0 and . <= 1)
+                 and (add > 0.999 and add < 1.001))
+          ' "$RUNNER_TEMP/jalwatch-prediction.json" >/dev/null
+          jq '{station_id, risk_class, forecast_origin, target_start_date, target_end_date, model_version}' "$RUNNER_TEMP/jalwatch-prediction.json"
+          echo "Production forecast smoke test passed."
+
       - name: Record monitoring result
         run: |
           echo "### JalWatch production monitoring passed" >> "$GITHUB_STEP_SUMMARY"
-          echo "Frontend, backend readiness, stations and global snapshot freshness verified." >> "$GITHUB_STEP_SUMMARY"
+          echo "Custom domain, backend readiness, stations, global snapshot freshness and forecast inference verified." >> "$GITHUB_STEP_SUMMARY"
