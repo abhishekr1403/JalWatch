@@ -97,6 +97,7 @@ function RiskLandscape({ risk }: { risk: RiskClass | null }) {
 
 function ForecastResult({ result, station }: { result: Prediction; station: Station }) {
   const reduced = useReducedMotion()
+  const historical = result.data_status === "stale"
   return (
     <motion.section
       aria-labelledby="result-title"
@@ -105,9 +106,22 @@ function ForecastResult({ result, station }: { result: Prediction; station: Stat
       transition={{ duration: reduced ? 0 : 0.35, ease: "easeOut" }}
       className="jw-panel jw-forecast-panel min-w-0 overflow-hidden rounded-2xl border border-border bg-card"
     >
+      {historical && (
+        <div role="status" className="flex items-start gap-2 border-b border-border bg-muted/60 p-4 text-sm sm:px-6">
+          <Info size={18} className="mt-0.5 shrink-0" style={{ color: accent.Moderate }} />
+          <div>
+            <p className="font-semibold">Historical estimate · stale observations</p>
+            <p className="mt-1 text-muted-foreground">
+              Groundwater readings from {formatDate(result.forecast_origin)} are older than seven days.
+              This estimate covers {formatDate(result.target_start_date)} – {formatDate(result.target_end_date)}.
+              Fresh readings are needed for a current forecast.
+            </p>
+          </div>
+        </div>
+      )}
       <div className="jw-result-hero p-4 sm:p-6">
         <div className="min-w-0">
-          <p className="jw-forecast-kicker text-xs font-medium uppercase tracking-widest text-muted-foreground">Seasonal risk forecast</p>
+          <p className="jw-forecast-kicker text-xs font-medium uppercase tracking-widest text-muted-foreground">{historical ? "Historical seasonal risk estimate" : "Seasonal risk forecast"}</p>
           <p className="mt-2 flex items-start gap-1.5 text-sm text-muted-foreground"><MapPin size={15} className="mt-0.5 shrink-0" /> {station.station_name}</p>
           <h2 id="result-title" className="font-heading mt-3 text-[clamp(2rem,4vw,3.3rem)] leading-tight font-semibold tracking-tight" style={{ color: accent[result.risk_class] }}>
             {result.risk_class} risk
@@ -230,8 +244,9 @@ export default function ForecastPage() {
   const districtStations = stations.filter(station => station.district === district)
     .sort((a, b) => a.station_name.localeCompare(b.station_name))
   const selectedStation = stations.find(station => station.station_id === stationId)
-  const canPredict = Boolean(selectedStation && availability?.available && availability.station_id === stationId &&
-    !checking && !predicting)
+  const historical = Boolean(availability && !availability.available && availability.historical_forecast_origin)
+  const canPredict = Boolean(selectedStation && availability && (availability.available || historical) &&
+    availability.station_id === stationId && !checking && !predicting)
 
   function clearPrediction() {
     predictionController.current?.abort()
@@ -261,7 +276,7 @@ export default function ForecastPage() {
     predictionController.current = controller
     setPredicting(true)
     try {
-      const data = await predictGroundwaterRisk(stationId, controller.signal)
+      const data = await predictGroundwaterRisk(stationId, controller.signal, historical)
       if (!controller.signal.aborted) setResult(data)
     } catch (error) {
       if (!controller.signal.aborted) setPredictionError(errorMessage(error))
@@ -335,15 +350,22 @@ export default function ForecastPage() {
                     Forecast available{availability.forecast_origin ? ` · observation origin: ${formatDate(availability.forecast_origin)}` : ""}
                   </p>
                 ) : (
-                  <p className="font-medium" style={{ color: accent.Moderate }}>
-                    Forecast unavailable: {availability.reason || "Insufficient recent valid observations."}
-                  </p>
+                  <div className="space-y-2">
+                    <p className="font-medium" style={{ color: accent.Moderate }}>
+                      Live forecast unavailable: {availability.reason || "Insufficient recent valid observations."}
+                    </p>
+                    {availability.historical_forecast_origin && (
+                      <p className="text-muted-foreground">
+                        View the historical estimate using observations from {formatDate(availability.historical_forecast_origin)}.
+                      </p>
+                    )}
+                  </div>
                 )
               )}
             </div>
 
             <button type="submit" className={`${buttonClasses} mt-6 w-full`} disabled={!canPredict}>
-              {predicting ? <><LoaderCircle size={17} className="shrink-0 motion-safe:animate-spin" aria-hidden="true" /> Generating forecast…</> : <>Generate forecast <ArrowRight size={17} aria-hidden="true" /></>}
+              {predicting ? <><LoaderCircle size={17} className="shrink-0 motion-safe:animate-spin" aria-hidden="true" /> Generating forecast…</> : <>{historical ? "View historical estimate" : "Generate forecast"} <ArrowRight size={17} aria-hidden="true" /></>}
             </button>
             {predictionError && <p role="alert" className="mt-4 text-sm">{predictionError}</p>}
           </form>

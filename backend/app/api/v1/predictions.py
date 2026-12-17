@@ -40,7 +40,7 @@ def predict(
 
     try:
 
-        return service.predict(station)
+        return service.predict(station, allow_stale=payload.allow_stale)
 
     except DataUnavailableError as error:
 

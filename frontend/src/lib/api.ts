@@ -18,6 +18,7 @@ export interface StationAvailability {
   available: boolean
   forecast_origin: string | null
   reason: string | null
+  historical_forecast_origin?: string | null
 }
 
 export interface Prediction {
@@ -74,11 +75,11 @@ export const getStations = (signal?: AbortSignal) =>
 export const getStationAvailability = (stationId: string, signal?: AbortSignal) =>
   request<StationAvailability>(`/stations/${encodeURIComponent(stationId)}/availability`, { signal })
 
-export const predictGroundwaterRisk = (stationId: string, signal?: AbortSignal) =>
+export const predictGroundwaterRisk = (stationId: string, signal?: AbortSignal, allowStale = false) =>
   request<Prediction>("/predictions", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ station_id: stationId }),
+    body: JSON.stringify({ station_id: stationId, ...(allowStale ? { allow_stale: true } : {}) }),
     signal,
   })
 

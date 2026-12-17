@@ -9,6 +9,7 @@ class PredictionRequest(BaseModel):
         min_length=1,
         max_length=200
     )
+    allow_stale: bool = False
 
 class ClassScores(BaseModel):
     Normal: float = Field(ge=0, le=1)

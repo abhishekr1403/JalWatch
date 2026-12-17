@@ -18,7 +18,7 @@ class PredictionService:
         self.model_service = model_service
         self.data_service = data_service
 
-    def prepare_features(self, station):
+    def prepare_features(self, station, allow_stale=False):
 
         manifest, groundwater, weather = (
             self.data_service.get_snapshot()
@@ -47,7 +47,9 @@ class PredictionService:
 
         groundwater_age = (today - origin).days
 
-        if groundwater_age > MAX_GROUNDWATER_AGE_DAYS:
+        stale = groundwater_age > MAX_GROUNDWATER_AGE_DAYS
+
+        if stale and not allow_stale:
             raise DataUnavailableError(
                 "Groundwater observations are too old."
             )
@@ -85,13 +87,20 @@ class PredictionService:
                 "Required precipitation history is unavailable."
             )
 
-        return origin, features
+        return origin, features, stale
 
-    def predict(self, station):
+    def predict(self, station, allow_stale=False):
 
-        origin, features = self.prepare_features(station)
+        origin, features, stale = self.prepare_features(station, allow_stale=allow_stale)
 
         prediction = self.model_service.predict(features)
+        limitations = [
+            "Experimental station-level forecast.",
+            "Class probability calibration is imperfect.",
+            "Not an official groundwater availability assessment."
+        ]
+        if stale:
+            limitations.insert(0, "Historical estimate based on older groundwater observations. The original target dates still apply.")
 
         return {
         "station_id": station["public_station_id"],
@@ -113,26 +122,23 @@ class PredictionService:
             self.model_service.policy["model_version"]
         ),
 
-        "data_status": "available",
+        "data_status": "stale" if stale else "available",
 
-        "limitations": [
-            "Experimental station-level forecast.",
-            "Class probability calibration is imperfect.",
-            "Not an official groundwater availability assessment."
-        ]
+        "limitations": limitations
     }
 
     def get_availability(self, station):
 
         try:
 
-            origin, _ = self.prepare_features(station)
+            origin, _, stale = self.prepare_features(station, allow_stale=True)
 
             return {
                 "station_id": station["public_station_id"],
-                "available": True,
-                "forecast_origin": origin.date(),
-                "reason": None
+                "available": not stale,
+                "forecast_origin": None if stale else origin.date(),
+                "reason": "Groundwater observations are too old." if stale else None,
+                "historical_forecast_origin": origin.date() if stale else None
             }
 
         except DataUnavailableError as error:

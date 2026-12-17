@@ -16,6 +16,7 @@ class StationAvailabilityResponse(BaseModel):
     available: bool
     forecast_origin: date | None
     reason: str | None
+    historical_forecast_origin: date | None = None
 
 
 class HistoryPoint(BaseModel):
